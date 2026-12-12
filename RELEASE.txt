@@ -1,0 +1,31 @@
+ORCHESTRATION INTERFACE — FILMED DEVELOPMENT SNAPSHOT
+
+Version:0.2.0.dev0. Source edition:de03125abad04c0d414db82ba6823ea6961b7e5602e4050f9f6f6536d43982dc.
+This package contains the exact118 source files of the model-free build rehearsal
+shown in the Persistence private review. It is a later source edition than the
+32-file579f7fd archive. It is a development preview, not a1.0 release.
+
+Unzip into a new private local directory. Requires Python3.11+ and Git.
+For a model-free fresh opening, run python3 start.py --port 0. This installation
+stores its own new ledger next to the checkout. In Set up choose Build locally,
+review a new destination outside this source folder, then Build starter. Seed
+and candidate each verify source hashes, syntax, clean Git and six local HTTP
+routes. Their access resets to Plan only. No provider account is included.
+An agent workflow requires a separately installed, signed-in Codex CLI and its
+explicit approval; it is separate from the model-free build demonstration.
+
+The package includes MIT LICENSE, the existing documentation/tests and an optional
+GitLab CI recipe. The CI deployment job requires a separately configured protected
+runner with oi-deploy and does not provision hosting or credentials. Private
+conversation history, diaries, media, runtime databases, model weights, browser
+profiles, authentication and workstation Git history are excluded.
+
+The full existing application has features beyond the filmed local demonstration.
+Fresh qualification receipts specify which checks passed and which did not.
+No multi-decade autonomous execution, independent restore or production hosting
+claim follows from a local build/reopening check. The source is offered as it
+stands, without a support commitment. This package does not establish an official
+public destination or enforce repository/host contribution/comment settings.
+
+Source filenames/hashes appear in SOURCE_MANIFEST.json. Release metadata is not
+part of the118-file source digest. Read LICENSE for permissions and disclaimer.

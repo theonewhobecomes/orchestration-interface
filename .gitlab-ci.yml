@@ -1,0 +1,28 @@
+stages:
+  - verify
+  - deploy
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "qualification" && $CI_COMMIT_REF_PROTECTED == "true"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+verify:
+  stage: verify
+  image: python:3.12-bookworm
+  script:
+    - test -f tests/test_project_delivery.py
+    - python3 -m unittest discover -s tests -v
+    - python3 -m orchestration_interface fleet > /dev/null
+
+deploy:
+  stage: deploy
+  needs: [verify]
+  tags: [oi-protected-deploy]
+  environment: production
+  resource_group: production
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"'
+  script:
+    - /usr/local/bin/oi-deploy

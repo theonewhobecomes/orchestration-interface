@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "director": {
+    "model": "gpt-6-luna",
+    "effort": "low",
+    "subagents": 0
+  },
+  "policy": {
+    "max_active_teams": 1,
+    "max_active_agents": 8,
+    "default_max_agents": 4,
+    "max_retries_before_escalation": 1,
+    "specialist_subagents": 0
+  },
+  "teams": [
+    {
+      "id": "execution",
+      "name": "Execution",
+      "effort": "xhigh",
+      "domain": "Coordinate bounded multi-step execution",
+      "specialists": [
+        "Operator",
+        "Dependency coordinator",
+        "Recovery analyst"
+      ],
+      "max_specialists": 8
+    },
+    {
+      "id": "implementation",
+      "name": "Implementation",
+      "effort": "xhigh",
+      "domain": "Build scoped features and fixes",
+      "specialists": [
+        "Component builder",
+        "Integration builder",
+        "Focused test author"
+      ],
+      "max_specialists": 8
+    },
+    {
+      "id": "pipeline",
+      "name": "Pipeline medicine",
+      "effort": "xhigh",
+      "domain": "Diagnose build, delivery and runtime pipeline failures",
+      "specialists": [
+        "Failure investigator",
+        "Repair author",
+        "Recovery verifier"
+      ],
+      "max_specialists": 4
+    },
+    {
+      "id": "escalation",
+      "name": "Escalation",
+      "effort": "xhigh",
+      "domain": "Resolve difficult cross-domain blockers",
+      "specialists": [
+        "Root-cause analyst",
+        "Options analyst",
+        "Resolution verifier"
+      ],
+      "max_specialists": 4
+    },
+    {
+      "id": "verification",
+      "name": "Independent checkers",
+      "effort": "xhigh",
+      "domain": "Follow completed work and independently challenge its evidence",
+      "specialists": [
+        "Acceptance checker",
+        "Regression checker",
+        "Adversarial reviewer"
+      ],
+      "max_specialists": 4
+    },
+    {
+      "id": "decomposition",
+      "name": "Decomposition",
+      "effort": "high",
+      "domain": "Turn intent into scoped, dependency-aware work orders",
+      "specialists": [
+        "Requirements analyst",
+        "Dependency mapper",
+        "Contract author"
+      ],
+      "max_specialists": 4
+    },
+    {
+      "id": "recomposition",
+      "name": "Recomposition",
+      "effort": "high",
+      "domain": "Integrate accepted components into a coherent result",
+      "specialists": [
+        "Integrator",
+        "Interface reviewer",
+        "Release assembler"
+      ],
+      "max_specialists": 4
+    },
+    {
+      "id": "standards",
+      "name": "Standards and templates",
+      "effort": "high",
+      "domain": "Maintain shared interfaces, conventions and reusable templates",
+      "specialists": [
+        "Standards reviewer",
+        "Template author",
+        "Compatibility checker"
+      ],
+      "max_specialists": 3
+    },
+    {
+      "id": "documentation",
+      "name": "Documentation",
+      "effort": "high",
+      "domain": "Create accurate explanations and usable operating guidance",
+      "specialists": [
+        "Technical writer",
+        "Example verifier",
+        "Editorial reviewer"
+      ],
+      "max_specialists": 2
+    },
+    {
+      "id": "incidents",
+      "name": "Incident triage",
+      "effort": "medium",
+      "domain": "Interpret event-driven alerts and choose a bounded response",
+      "specialists": [
+        "Signal analyst",
+        "Impact analyst",
+        "Runbook coordinator"
+      ],
+      "max_specialists": 2
+    }
+  ],
+  "shared_roles": [
+    {
+      "id": "assessor",
+      "model": null,
+      "operation": "Deterministic scope, risk and rough credit estimate"
+    },
+    {
+      "id": "archivist",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "operation": "File source-linked candidate lessons through the controller"
+    }
+  ]
+}

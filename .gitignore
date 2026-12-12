@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.env
+.env.*
+*.sqlite*
+*.db*
+.state/
+*.private.*
+artifacts/
+node_modules/

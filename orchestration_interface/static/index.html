@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111719">
+  <meta name="oi-token" content="__OI_CSRF__">
+  <title>Orchestration Interface</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/panels.css">
+  <script src="/app.js" defer></script>
+  <script src="/assembly.js" defer></script>
+  <script src="/projects.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="identity"><span class="mark" aria-hidden="true">oi</span><div><strong>Orchestration Interface</strong><span class="subtitle" id="project-label"></span></div></div>
+      <div class="header-actions"><button id="projects-toggle" hidden class="quiet" aria-controls="projects-panel" aria-expanded="false">Projects</button><button id="assembly-open" aria-haspopup="dialog" aria-controls="assembly-dialog">Set up</button><button id="fleet-toggle" class="quiet" aria-controls="fleet-panel" aria-expanded="false">Fleet</button></div>
+    </header>
+    <nav id="running-environments" class="running-environments" aria-label="Running environments" hidden></nav>
+    <div class="connection-bar"><div class="connection-label"><span id="connection-light" class="session-light" aria-hidden="true"></span><span id="connection-status">Codex chat · disconnected</span></div><button id="connect" class="text-button">Check connection</button></div>
+    <main>
+      <aside id="projects-panel" aria-label="Projects" hidden>
+        <div class="panel-heading"><h2>Projects</h2><button class="quiet" id="projects-close" aria-label="Close projects">Close</button></div>
+        <nav id="project-list" aria-label="Project browser"></nav>
+        <button id="calendar-open" class="text-button" aria-haspopup="dialog" aria-controls="calendar-dialog">Calendar</button>
+        <button id="environments-open" class="text-button" aria-haspopup="dialog" aria-controls="environments-dialog">Environments</button>
+        <button id="project-brief-open" class="text-button" aria-haspopup="dialog" aria-controls="document-dialog">Brief</button>
+        <div id="project-actions" class="drawer-actions" data-view="Add project">
+        <form id="project-form"><label>Project folder<input name="path" placeholder="Absolute path" required></label><button>Open project</button><p id="project-error" role="alert"></p></form>
+        </div>
+      </aside>
+      <section class="conversation" aria-label="Conversation">
+        <div id="transcript" tabindex="0" role="log" aria-label="Conversation messages" aria-live="off">
+          <div id="welcome" class="welcome"><h1>What are we<br>working on?</h1><div class="suggestions"><button data-prompt="Help me turn this idea into a bounded plan: ">Shape an idea</button><button id="try-run">Try a run</button></div></div>
+          <div id="messages"></div>
+          <article id="stream" class="message assistant" hidden><div class="message-head"><span class="speaker">Local director · Codex</span><button id="stream-copy"></button></div><div class="message-body"></div></article>
+          <div id="run-region" aria-live="polite" aria-atomic="false"></div>
+        </div>
+        <div class="composer-wrap">
+          <p id="notice" role="status" aria-live="polite"></p>
+          <form id="chat-form" class="composer">
+            <label class="sr-only" for="prompt">Message the local director</label>
+            <textarea id="prompt" rows="2" maxlength="12000" placeholder="An idea, a question, a next step…"></textarea>
+            <div class="composer-actions"><span id="composer-state">Codex · planning</span><div><button type="button" id="prepare-run" class="quiet">Prepare run</button><button type="button" id="stop" class="quiet" hidden>Stop</button><button type="submit" id="send">Send</button></div></div>
+          </form>
+
+        </div>
+      </section>
+      <aside id="fleet-panel" hidden aria-label="Fleet and work orders">
+        <div class="panel-heading"><div><h2>Fleet & orders</h2></div><button id="fleet-close" class="quiet" aria-label="Close fleet panel">Close</button></div>
+
+        <div class="fleet-usage" aria-label="Usage"><span id="fleet-remaining">Usage —</span><span id="fleet-credits">Credits —</span></div>
+        <div class="fleet-breakdown" data-view="Breakdown"><div id="fleet-usage-detail"></div><button type="button" id="fleet-usage-refresh" class="text-button">Refresh usage</button><p id="fleet-usage-status" role="status"></p></div>
+        <div id="fleet-sprint-duties" class="fleet-sprint-duties" role="group" aria-label="Sprint roles" hidden></div>
+        <div class="fleet-board-wrap"><div id="teams" class="fleet-board" role="group" aria-label="Agent board"></div><span id="fleet-hover-name" class="fleet-hover-name" role="tooltip"></span></div>
+        <div class="fleet-legend" aria-label="Board colors"><span data-state="online">Online</span><span data-state="offline">Offline</span><span data-state="warning">Warning</span><span data-state="failed">Failed</span></div>
+        <div class="fleet-progress"><span id="fleet-rollcall" role="status">Roster idle</span><button type="button" id="fleet-stop" class="quiet" hidden>Stop</button><a id="fleet-replica" hidden target="_blank" rel="noopener">Open replica</a></div>
+        <p id="fleet-round-error" class="form-error"></p>
+        <section id="agent-card" class="agent-card" aria-labelledby="agent-card-name" hidden><div class="panel-heading"><strong id="agent-card-name"></strong><button type="button" id="agent-card-close" class="quiet" aria-label="Close agent card">Close</button></div><p id="agent-card-role"></p><p id="agent-card-detail"></p><p id="agent-card-tools"></p><div id="agent-settings" data-view="Agent settings"><form id="agent-settings-form"><label>Agent name<input id="agent-setting-name" maxlength="80" required></label><label>Instructions<textarea id="agent-setting-instructions" rows="3" maxlength="800"></textarea></label><label>Desktop permission<select id="agent-setting-desktop"><option value="off">Off</option><option value="safe">Safe · observe only</option><option value="full-send">Full send · scoped input</option></select></label><p class="form-footnote">Saved settings apply to future turns.</p><button id="agent-settings-save" class="quiet">Save agent</button><p id="agent-settings-status" role="status"></p></form></div><div id="agent-desktop" data-view="Desktop"><form id="agent-desktop-form"><p id="agent-desktop-availability" role="status">Checking desktop capability…</p><label>Monitor<select id="agent-desktop-monitor" required></select></label><label>Role session<select id="agent-desktop-session"></select></label><label>Mode<select id="agent-desktop-mode"><option value="safe">Safe · observe only</option><option value="full-send">Full send · scoped pointer action</option></select></label><p id="agent-desktop-scope" class="form-footnote"></p><label class="desktop-consent"><input id="agent-desktop-consent" type="checkbox" required><span>Allow this monitor and role session for 5 minutes.</span></label><div class="agent-setting-row"><button id="agent-desktop-start" class="quiet">Start</button><button id="agent-desktop-stop" class="quiet" type="button" hidden>Stop</button></div><p id="agent-desktop-status" role="status"></p><div id="agent-desktop-instruction" hidden><p class="form-footnote">Run one step sends this monitor’s current frame to Codex. View frame stays local.</p><label>Next instruction<textarea id="agent-desktop-task" rows="2" maxlength="600" placeholder="One task for this monitor and session"></textarea></label><div class="agent-setting-row"><button id="agent-desktop-step" class="quiet" type="button">Run one step</button><button id="agent-desktop-frame" class="quiet" type="button">View frame</button></div></div><img id="agent-desktop-image" hidden alt="Current frame from the selected monitor"></form></div><div class="agent-card-action"><span id="agent-card-state"></span><button type="button" id="agent-open">Open</button></div><p id="agent-open-status" role="status"></p></section>
+        <div id="fleet-orders" class="drawer-actions" data-view="Work orders"><div class="section-heading"><button id="new-order" class="quiet">New order</button></div>
+        <div id="orders"></div>
+        </div>
+        <div id="coordination-panel" class="drawer-actions" data-view="Coordination"><p id="coordination-summary" class="form-footnote" role="status"></p><div id="coordination-managers"></div><div class="coordination-actions"><button id="coordination-watch" class="quiet">Register managers</button></div><p id="coordination-watch-status" class="form-footnote"></p><div id="coordination-active" aria-live="polite"></div><section aria-label="Recent activity"><h3>Recent activity</h3><div id="coordination-activity"></div></section><div id="meeting-settings" data-view="New meeting"><form id="coordination-form"><label>Kind<select id="coordination-kind"><option value="meeting">Meeting</option><option value="discussion">Discussion</option><option value="vote">Vote</option><option value="peer_review">Peer review</option></select></label><label>Topic<input id="coordination-topic" maxlength="600" required></label><fieldset id="coordination-participants"><legend>Managers</legend></fieldset><button id="coordination-review">Review</button></form><section id="coordination-review-panel" hidden><p id="coordination-review-text" class="form-footnote"></p><button id="coordination-start">Start meeting</button></section><p id="meeting-error" class="form-error" role="alert"></p></div><p id="coordination-error" class="form-error" role="alert"></p></div>
+      </aside>
+    </main>
+  </div>
+  <dialog id="assembly-dialog" aria-labelledby="assembly-title">
+    <div class="panel-heading"><div><h2 id="assembly-title">Set up project</h2></div><button type="button" id="assembly-close" class="quiet" aria-label="Close setup">Close</button></div>
+    <p id="assembly-status" class="panel-note" role="status" aria-live="polite">Loading your settings…</p>
+    <form id="onboard-form"><label for="onboard-name">Project name or brief <span>Optional · a few words</span></label><input id="onboard-name" name="name" maxlength="60" autocomplete="off" placeholder="What are we building?"><div class="dialog-actions"><span>Review the workspace, scope and limits first.</span><button type="submit" id="onboard-review">Review launch</button></div></form>
+    <div id="assembly-advanced" class="assembly-details" data-view="Advanced">
+    <form id="assembly-form"><label>What are we building?<textarea id="project-brief" rows="2" maxlength="1600" placeholder="Project context (optional)"></textarea></label>
+      <fieldset class="assembly-options"><legend>Color</legend><div class="segmented"><label><input type="radio" name="assembly_theme" value="Sage"><span><i class="theme-dot sage" aria-hidden="true"></i>Sage</span></label><label><input type="radio" name="assembly_theme" value="Amber"><span><i class="theme-dot amber" aria-hidden="true"></i>Amber</span></label><label><input type="radio" name="assembly_theme" value="Violet"><span><i class="theme-dot violet" aria-hidden="true"></i>Violet</span></label></div></fieldset>
+      <fieldset class="assembly-options"><legend>What brings you here?</legend><div class="segmented"><label><input type="radio" name="assembly_intent" value="Develop"><span>Develop</span></label><label><input type="radio" name="assembly_intent" value="Operate"><span>Operate</span></label><label><input type="radio" name="assembly_intent" value="Create media"><span>Create media</span></label></div></fieldset>
+      <fieldset class="workflow-choices assembly-rights"><legend>What may this setup do?</legend><label class="choice"><input type="radio" name="assembly_access" value="Plan only"><span><strong>Plan only</strong><small>Review without writing files</small></span></label><label class="choice"><input type="radio" name="assembly_access" value="Build locally"><span><strong>Build locally</strong><small>Write a starter after your review</small></span></label><label class="choice"><input type="radio" name="assembly_access" value="Full send"><span><strong>Full send</strong><small>Local replica and bounded roster checks</small></span></label></fieldset>
+      <label for="assembly-folder">New folder <span>Inside the bound project</span></label><input id="assembly-folder" name="assembly_folder" type="text" maxlength="48" pattern="[a-z][a-z0-9-]{0,47}" required autocomplete="off" spellcheck="false" aria-describedby="assembly-folder-help"><p id="assembly-folder-help" class="form-footnote">Start with a lowercase letter. Use letters, numbers or hyphens, up to 48 characters.</p>
+      <span class="field-caption">Write boundary</span>
+      <p id="assembly-target-preview" class="assembly-path"></p>
+      <div id="assembly-scope-detail" data-view="Scope"><dl class="assembly-facts"><dt>Project</dt><dd id="assembly-project"></dd><dt>Folder</dt><dd id="assembly-scope-folder"></dd><dt>Exact target</dt><dd id="assembly-scope-target"></dd></dl><p id="assembly-scope-policy" class="form-footnote">Writes stay inside this target tree, apart from private controller state and its ledger.</p></div>
+      <div class="dialog-actions"><span>Your choices are saved. Review before building.</span><button type="submit" id="assembly-review">Review setup</button></div>
+    </form>
+    <div id="assembly-extra" class="view-actions"><div class="assembly-details" id="delivery-settings" data-view="GitLab delivery">
+      <p id="delivery-current" class="form-footnote"></p>
+      <form id="delivery-form"><label>Repository<select name="lane"><option value="system">System</option><option value="target">Target app</option></select></label>
+      <label>GitLab origin<input type="url" name="origin" required placeholder="https://gitlab.example.org"></label>
+      <label>Project ID<input type="number" min="1" name="project_id" required></label>
+      <label>Protected branch<input name="branch" value="main" required></label>
+      <button>Bind repository</button></form>
+      <p class="form-footnote">The delivery worker uses its own credentials. Binding records the destination.</p>
+      <p id="delivery-status" role="status"></p></div>
+    <div class="assembly-details" id="assembly-host" data-view="Host facts"><p class="form-footnote">OS family, CPU architecture and logical CPUs. Request the facts, then allow a single read.</p><button type="button" id="assembly-host-request" class="quiet">Request host facts</button><div id="assembly-host-permission" hidden><ul id="assembly-host-facts"></ul><button type="button" id="assembly-host-allow">Allow once</button></div><p id="assembly-host-status" class="form-footnote" role="status" aria-live="polite"></p><dl id="assembly-host-observations" class="assembly-facts" hidden></dl></div>
+    </div>
+    <p id="assembly-advanced-error" class="form-error" role="alert"></p>
+    </div>
+    <section id="assembly-plan" hidden aria-label="Review the exact setup">
+      <p id="assembly-plan-status" class="assembly-plan-status" role="status" aria-live="polite"></p>
+      <dl class="assembly-facts"><dt>Exact target</dt><dd id="assembly-frozen-target"></dd><dt>Rights</dt><dd id="assembly-frozen-rights"></dd><dt>Intent</dt><dd id="assembly-frozen-intent"></dd></dl>
+      <p id="assembly-boundary" class="form-footnote"></p>
+      <p id="assembly-analysis-scope" class="form-footnote" hidden></p>
+      <p id="onboard-improvement" class="form-footnote" hidden>Verify and publish a local readiness report.</p>
+      <p id="assembly-full-send-review" class="form-footnote" hidden>Build a local replica and run bounded read-only roster rounds, with limited model escalation. Register authenticated manager inboxes with zero idle model turns. Read OS family, CPU architecture and logical CPUs. Agents exit after their turn; no resident swarm.</p>
+      <p id="assembly-full-send-estimate" class="form-footnote" hidden></p><p id="assembly-full-send-limits" class="form-footnote" hidden></p>
+      <div id="assembly-rollcall-progress" class="fleet-progress" hidden><span id="assembly-rollcall-status" role="status">Roster idle</span><button type="button" id="assembly-fleet-stop" class="quiet" hidden>Stop</button><a id="assembly-replica" hidden target="_blank" rel="noopener">Open replica</a></div>
+      <p id="assembly-round-error" class="form-error"></p>
+      <section id="assembly-team-details" class="view-actions"><p id="assembly-team-note" class="form-footnote">Configured roles and tasks. No model is started by this setup.</p><div data-view="Team roles"><div id="assembly-roles"></div></div><div data-view="Ordered tasks"><ol id="assembly-tasks"></ol></div><div data-view="Specialty contracts"><div id="assembly-specialties"></div></div></section>
+      <div id="assembly-evidence" data-view="Build receipts"><ol id="assembly-receipts" aria-label="Observed build events"></ol></div>
+      <div id="assembly-result" hidden><p id="assembly-result-summary"></p><dl class="assembly-facts"><dt>Seed</dt><dd id="assembly-result-seed"></dd><dt>Candidate</dt><dd id="assembly-result-candidate"></dd></dl><p class="form-footnote">File verification is separate from browser checks and a real model run.</p></div>
+      <div class="dialog-actions"><button type="button" id="assembly-edit" class="quiet">Edit setup</button><button type="button" id="assembly-build" hidden>Build starter</button></div>
+    </section>
+<p id="assembly-error" class="form-error" role="alert"></p>
+  </dialog>
+  <dialog id="calendar-dialog" aria-labelledby="calendar-title">
+    <div class="panel-heading"><h2 id="calendar-title">Calendar</h2><button id="calendar-close" class="quiet" aria-label="Close calendar">Close</button></div>
+    <section id="calendar-intake" class="calendar-intake" aria-labelledby="calendar-intake-title" hidden><div class="panel-heading"><div><h3 id="calendar-intake-title">Sprint intake</h3><p id="calendar-intake-status" class="form-footnote" role="status"></p></div><button id="calendar-intake-toggle" class="quiet" aria-pressed="false">Enable intake</button></div><button type="button" id="calendar-intake-retry" class="quiet" hidden>Retry planning once</button><p id="calendar-intake-bounds" class="form-footnote"></p><div id="calendar-intake-findings" data-view="Latest findings"><div id="calendar-intake-results"></div></div><p id="calendar-intake-error" class="form-error" role="alert"></p></section>
+    <div class="calendar-toolbar"><div><button id="calendar-prev" class="quiet" aria-label="Previous month">‹</button><button id="calendar-today" class="quiet">Today</button><button id="calendar-next" class="quiet" aria-label="Next month">›</button></div><strong id="calendar-month"></strong></div>
+    <p id="calendar-status" class="form-footnote" role="status" aria-live="polite"></p>
+    <div id="calendar-weekdays" class="calendar-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+    <div id="calendar-grid" class="calendar-grid" role="group" aria-label="Month days"></div>
+    <section id="calendar-selection" hidden aria-labelledby="calendar-day-title"><h3 id="calendar-day-title"></h3><div id="calendar-items"></div></section>
+    <div id="calendar-report" class="assembly-details" hidden><a id="calendar-report-link" target="_blank" rel="noopener">Readiness report</a><p id="calendar-report-status" class="form-footnote"></p></div>
+    <div class="assembly-details" id="calendar-analysis" data-view="Environment analysis"><p id="calendar-analysis-status" class="form-footnote" role="status"></p><button id="calendar-review-environment" class="quiet">Review environment</button><p id="analysis-error" class="form-error" role="alert"></p><section id="calendar-analysis-review" hidden><p id="calendar-analysis-scope" class="form-footnote"></p><p id="calendar-analysis-limits" class="form-footnote"></p><p id="calendar-analysis-estimate" class="form-footnote"></p><button id="calendar-approve-analysis">Approve analysis</button></section></div>
+    <p id="calendar-error" class="form-error" role="alert"></p>
+  </dialog>
+  <dialog id="environments-dialog" aria-labelledby="environments-title">
+    <div class="environment-toolbar"><div class="panel-heading"><h2 id="environments-title">Environments</h2><button id="environments-close" class="quiet" aria-label="Close environments">Close</button></div>
+    <nav id="environment-switcher" class="running-environments" aria-label="Running environment previews" hidden></nav></div>
+    <div class="environment-source"><label for="environment-branch">Local branch</label><select id="environment-branch" aria-label="Local branch"></select></div>
+    <p id="environments-status" class="form-footnote" role="status" aria-live="polite"></p>
+    <div id="environment-lanes" aria-label="Environment lanes"></div>
+    <section id="environment-action-review" hidden><h3 id="environment-action-title"></h3><p id="environment-action-scope" class="form-footnote"></p><label id="environment-delete-label" hidden>Type the lane name<input id="environment-delete-confirmation" autocomplete="off" spellcheck="false"></label><div class="environment-actions"><button id="environment-action-cancel" class="quiet">Cancel</button><button id="environment-action-confirm">Confirm</button></div></section>
+    <section id="environment-live-review" hidden><p id="environment-live-scope" class="form-footnote"></p><div class="environment-actions"><button id="environment-live-cancel" class="quiet">Cancel</button><button id="environment-live-confirm">Promote live</button></div></section>
+    <p id="environments-error" class="form-error" role="alert"></p>
+    <div id="environment-checks" class="assembly-details" hidden data-view="Details"><div id="environment-check-details"></div></div>
+    <section id="environment-preview" hidden aria-labelledby="environment-preview-title"><div class="panel-heading"><h3 id="environment-preview-title" tabindex="-1">Preview</h3><button id="environment-preview-close" class="quiet">Close preview</button></div><iframe id="environment-frame" title="Isolated environment preview" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer"></iframe></section>
+  </dialog>
+  <dialog id="run-dialog" aria-labelledby="run-dialog-title">
+    <div class="panel-heading"><div><span id="run-dialog-step" class="sr-only">Prepare</span><h2 id="run-dialog-title">Prepare a run</h2></div><button type="button" id="run-close" class="quiet" aria-label="Close run proposal">Close</button></div>
+    <form id="run-form">
+      <label>Objective<textarea id="run-objective" name="run_objective" required maxlength="12000" rows="3" placeholder="What would a useful result look like?"></textarea></label>
+      <label>Acceptance <span>One check per line</span><textarea id="run-acceptance" name="run_acceptance" required maxlength="12000" rows="2" placeholder="What must the result do?"></textarea></label>
+      <fieldset class="workflow-choices"><legend>Make</legend><label class="choice"><input type="radio" name="workflow" value="brief" checked><span><strong>Implementation brief</strong><small>A clear plan to build from</small></span></label><label class="choice"><input type="radio" name="workflow" value="scaffold"><span><strong>Working page</strong><small>HTML, CSS & JavaScript files</small></span></label><label class="choice"><input type="radio" name="workflow" value="feature"><span><strong>Feature change</strong><small>Multi-file work order</small></span></label></fieldset>
+      <fieldset id="feature-scope" hidden><legend>Read scope</legend><label>Base commit<input name="base_sha" placeholder="Full Git SHA"></label><label>Files<textarea name="paths" rows="2" placeholder="One repository path per line"></textarea></label></fieldset>
+      <fieldset class="duration-choices"><legend>Time limit</legend><div class="segmented"><label><input type="radio" name="duration" value="600" checked><span>10 min</span></label><label><input type="radio" name="duration" value="1200"><span>20 min</span></label><label><input type="radio" name="duration" value="1800"><span>30 min</span></label><label><input type="radio" name="duration" value="custom"><span>Custom</span></label></div></fieldset>
+      <div class="run-limits"><label id="custom-duration-label" hidden>Minutes<input id="custom-duration" type="number" min="1" max="30" step="0.1" value="10" disabled></label><label>Concurrent cap<input name="max_agents" type="number" min="1" max="8" step="1" value="4" required></label><label>Retries<input name="max_retries" type="number" min="0" max="2" step="1" value="1" required></label></div>
+      <p class="form-footnote">Files stay in this run's private workspace.</p>
+      <div class="dialog-actions"><span>Nothing starts yet.</span><button type="submit" id="run-assess">Review run</button></div>
+    </form>
+    <section id="proposal-review" hidden aria-label="Review the exact run proposal">
+      <p id="proposal-objective" class="proposal-objective"></p>
+      <ul id="proposal-acceptance" class="acceptance-list"></ul>
+      <div class="proposal-facts"><div><span>Make</span><strong id="proposal-workflow"></strong></div><div><span>Limits</span><strong id="proposal-budget"></strong></div><div><span>Rough credits</span><strong id="proposal-credits"></strong></div><div><span>Risk</span><strong id="proposal-risk"></strong></div></div>
+      <div class="proposal-roles"><span class="field-caption">Selected roles</span><div id="proposal-roles"></div></div>
+      <p id="proposal-estimate-note" class="form-footnote"></p>
+      <div class="dialog-actions"><button type="button" id="run-edit" class="quiet">Edit</button><button type="button" id="proposal-read" class="text-button">Read proposal</button><button type="button" id="run-start">Run</button></div>
+    </section>
+    <p id="run-error" class="form-error" role="alert"></p>
+  </dialog>
+  <dialog id="order-dialog" aria-labelledby="order-dialog-title">
+    <form id="order-form"><div class="panel-heading"><h2 id="order-dialog-title">Define the work</h2><button type="button" id="order-close" class="quiet">Close</button></div><p class="panel-note">Save a bounded contract. This does not launch agents.</p>
+      <label>Objective<textarea name="objective" required maxlength="12000" rows="3"></textarea></label>
+      <label>Team<select name="team" id="order-team"></select></label>
+      <label>Allowed scope <span>One path or boundary per line</span><textarea name="scope" required rows="2"></textarea></label>
+      <label>Acceptance checks <span>One observable check per line</span><textarea name="acceptance" required rows="2"></textarea></label>
+      <p class="panel-note">Contract bounds: 15 minutes · 6 turns · 60 tool calls. Saved orders are separate from runs.</p>
+      <p id="order-error" role="alert"></p><button type="submit" id="order-submit">Queue work order</button>
+    </form>
+  </dialog>
+  <dialog id="section-reader" class="section-view" aria-labelledby="section-reader-title"><div class="panel-heading"><h2 id="section-reader-title"></h2><button type="button" class="quiet" id="section-reader-close">Close</button></div><div id="section-reader-content"></div></dialog>
+  <dialog id="document-dialog" aria-labelledby="document-title"><div class="panel-heading"><h2 id="document-title">Brief</h2><div class="document-actions"><button id="document-copy" class="text-button">Copy</button><button id="document-close" class="quiet" aria-label="Close document">Close</button></div></div><article id="document-content" class="document-content"></article><div class="document-footer"><a id="document-download" hidden download>Download</a><p id="document-status" class="form-footnote" role="status"></p></div></dialog>
+</body>
+</html>

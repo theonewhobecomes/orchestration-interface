@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orchestration-interface"
+version = "0.2.0.dev0"
+description = "A small, local-first conversation and work ledger for Codex fleets."
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+
+[project.scripts]
+oi = "orchestration_interface.cli:main"
+oi-delivery = "orchestration_interface.delivery:main"
+oi-deploy = "orchestration_interface.deploy:main"
+
+[tool.setuptools.packages.find]
+include = ["orchestration_interface"]
+
+[tool.setuptools.package-data]
+orchestration_interface = ["fleet.json", "assembly.json", "preferences.json", "static/*"]
+
+[tool.setuptools.data-files]
+"share/orchestration-interface/blueprint" = [
+    "LICENSE",
+    "AGENTS.md",
+    "README.md",
+    "pyproject.toml",
+    ".gitignore",
+    ".gitlab-ci.yml",
+]
+"share/orchestration-interface/blueprint/docs" = [
+    "docs/architecture.md",
+    "docs/assembly.md",
+    "docs/project_delivery.md",
+    "docs/chatgpt_project.md",
+    "docs/operating_model.md",
+    "docs/release.md",
+]
+"share/orchestration-interface/blueprint/tests" = [
+    "tests/test_sprint.py",
+    "tests/test_desktop.py",
+    "tests/test_desktop_session.py",
+    "tests/test_coordination.py",
+    "tests/test_mentions.py",
+    "tests/test_assembly.py",
+    "tests/test_project_delivery.py",
+    "tests/test_rollcall.py",
+    "tests/test_usage.py",
+    "tests/test_planning.py",
+    "tests/test_workspace.py",
+    "tests/test_environment_host.py",
+    "tests/test_environments.py",
+    "tests/environment_browser_check.cjs",
+    "tests/ui_browser_check.cjs",
+    "tests/fleet_browser_check.cjs",
+    "tests/test_fleet.py",
+    "tests/project_browser_check.cjs",
+    "tests/test_ledger.py",
+    "tests/test_runtime.py",
+    "tests/test_server.py",
+    "tests/test_workflow.py",
+    "tests/test_workflow_ledger.py",
+    "tests/browser_check.cjs",
+    "tests/workflow_browser_check.cjs",
+]
+"share/orchestration-interface/blueprint/tools" = [
+    "tools/README.md",
+    "tools/concurrency_probe.py",
+]
