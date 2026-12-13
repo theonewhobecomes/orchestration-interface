@@ -3,6 +3,16 @@
 A small, local-first Codex chat with bounded workflows. One page, a few buttons,
 and a durable SQLite ledger. MIT licensed. **0.2 development preview.**
 
+## Start with the workshop ZIP
+
+[**Download the workshop ZIP ↓**](https://github.com/theonewhobecomes/orchestration-interface/releases/download/v0.2.0-dev-film-de03125a/orchestration-interface-0.2-dev-film-de03125a.zip)
+
+Sign in with an account that has access to this private preview. Save the ZIP in a new project folder, open your coding agent there, and say:
+
+> We just downloaded this ZIP. Let’s begin. Read the README, build the local development environment and show me the first working screen.
+
+The local preview needs Python 3.11 or later and Git. Once the preview opens, try asking for a change in chat: “Show the next action and the most recent result side by side on desktop and stacked on my phone.” Review the proposal, test it in the development copy, then decide whether to merge it.
+
 ## Start from a clone
 
 From a fresh checkout on Linux or macOS, run:
