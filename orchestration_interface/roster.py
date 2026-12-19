@@ -118,6 +118,15 @@ class Roster:
         """Reveal only a known, real role directory on the local desktop."""
         valid, detail = self.validate(key)
         path = self.root / key
+        effective = json.loads(self.ledger.get("effective_team_files") or "{}").get(key)
+        if effective:
+            candidate = self.ledger.directory / "teams" / effective["path"]
+            if candidate.resolve(strict=True) != candidate or candidate.is_symlink():
+                raise ValueError("The accepted operating contract changed location")
+            with candidate.open("rb") as stream:
+                if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode) or hashlib.sha256(stream.read(32769)).hexdigest() != effective["sha256"]:
+                    raise ValueError("The operating contract differs from the accepted live release")
+            path = candidate.parent
         if path.resolve(strict=True) != path or not path.is_dir():
             raise ValueError("Agent folder is unavailable")
         helper = shutil.which("open" if sys.platform == "darwin" else "xdg-open", path=os.defpath)
@@ -147,13 +156,21 @@ def manager_roles() -> list[dict]:
 
 def profile_data(ledger: Ledger) -> dict:
     """Read the current project-local agent configuration."""
-    return json.loads(ledger.get("agent.profiles") or "{}")
+    selected = json.loads(ledger.get("agent.profiles") or "{}")
+    contracts = json.loads(ledger.get("effective_agent_contracts") or "{}")
+    for key, contract in contracts.items():
+        if key not in selected:
+            selected[key] = {"instructions": "\n".join(
+                field.replace("_", " ").title() + ": " + "; ".join(entries)
+                for field, entries in contract.items()), "desktop": "off"}
+        selected[key].setdefault("responsibility", "; ".join(contract.get("responsibility", [])))
+    return selected
 
 
 def session_profile(ledger: Ledger, role_id: str) -> dict:
     """Settings supplied as task context, never as additional tool authority."""
     saved = profile_data(ledger).get(role_id)
-    return {k: saved[k] for k in ("name", "instructions")} if saved else {}
+    return {k: saved[k] for k in ("name", "instructions") if k in saved} if saved else {}
 
 
 def save_profile(ledger: Ledger, role_id: str, name: str, instructions: str, desktop: str) -> dict:

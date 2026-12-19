@@ -1,130 +1,117 @@
-# Architecture and implementation boundary
+# Operating platform architecture
 
-The [operating model](operating_model.md) refines the proposed domain teams,
-dispatcher, role/tool indexes, memory, onboarding and minimal user interface.
-It is a design for subsequent work; current runtime capabilities remain below.
-
-## Product
-
-One responsive conversation surface. Fleet activity, work orders, and evidence
-appear in a compact drawer. Avoid displaying forty simultaneous transcripts.
-Agents report state through structured records; the user sees decisions and results.
-
-The eventual organization is ChatGPT as the project orchestrator, a local Codex
-director with no subagents, and domain teams with variable approved capacity.
-The workflow selects needed roles; it does not activate a full fleet by default.
-Configured identities do not imply concurrent running models. Model and reasoning
-choices are configurable workload choices, not a guaranteed hierarchy of prices.
-
-## Current implementation
+The conversation is the control surface. Teams own responsibilities and registered
+operations. The controller owns grants, scheduling, receipts and release gates.
+Each project has a [Manifest](manifest.md) with one thread per active role or
+activity, indexed in the same SQLite transaction as its event. The director gets
+a compact latest receipt for each thread. Workers get recent receipts from their
+approved mission. An [installer](onboarding.md#installer-watch) can receive
+addressed handoffs, and [MCP grants](delegation.md) limit a client to the tools
+chosen for its role. [Routines](routines.md) turn events into prompts for review.
+The [operating platform](operating_platform.md) maps the larger product direction
+and the execution boundaries that remain to be built.
 
 ```text
-browser chat + proposal -> local Python HTTP server -> SQLite ledger
-                              |                    -> private artifact files
-                              +-> planning director (no delegation)
-                              +-> approved workflow controller
-                                     builder + optional intent analyst
-                                     -> independent reviewer -> archivist
+main conversation -> structured proposal -> frozen approval
+                           |                     |
+                           |                 workflow controller
+                           |                     |
+                           +-> queued intent     +-> role/provider assignments
+                                                 +-> typed operation/runbook DAG
+                                                 +-> independent checks
+                                                 +-> exact-revision local pipeline
+                                                 +-> retained operational experience
+                                                           |
+                                      candidate lesson -> evidence check
+                                      -> owner adoption -> scoped later guidance
 ```
 
-The single-user loopback server validates Host/Origin and a per-launch CSRF token.
-Untrusted text uses textContent. Artifacts download as attachments and never run
-with the controller origin. HTTP approval accepts only a saved proposal ID.
-Proposals are immutable; an atomic transaction and unique index allow one active
-run. Repeated approvals return the same run. Chat and workflow starts share a lock.
+## Roles and activity
 
-Three controller-owned templates produce an implementation brief, a static web
-scaffold or a reviewed multi-file feature order. The project browser binds each
-working directory to its own ledger and derived memory graph. A separate scoped
-delivery worker handles publication and GitLab approval, merge and deployment
-verification for either bound repository. See [project delivery](project_delivery.md). Model output is structured text, validated against explicit schema,
-filename and size limits. Anchored directory descriptors and exclusive file
-creation keep output under the private run directory. No shell, browser, external
-app or repository actions are granted. Each role uses a fresh ephemeral Codex
-thread with tools and native delegation disabled. The controller owns the process
-for each role and closes only those processes on cancellation/deadline.
+The catalog contains 27 teams, 27 managers and 88 shared/worker roles. A role is a
+responsibility, not a running model or a tool grant. An assignment selects a model
+turn or registered controller operation within its approved capacity. The director
+and specialists do not launch native subagents.
 
-The assessor is deterministic and makes no model call. It chooses one builder,
-optionally an intent analyst, then a separate reviewer and archivist. The approved
-agent cap governs concurrent model turns, including review and archival. Current
-templates select at most two parallel turns, regardless of a larger allowed cap.
-The deadline spans all attempts; repairs cannot reset it. Retry exhaustion produces
-escalation. No automatic retry of interrupted runs occurs on restart.
+The grid projects actual `worker.turn.*`, `director.turn.*` and `operation.step.*`
+records. Native turn-start acknowledgements establish model execution. An outbound
+HTTP request establishes a pending provider request, with remote execution still
+unconfirmed. Queued assignments and registered inboxes remain distinct. Current
+controller identity, actual ownership and deadlines prevent stale starts glowing
+forever. Completion, failure and uncertainty retain their original evidence.
 
-The reviewer must address every exact frozen criterion with a decision and
-supporting evidence. A model verdict is labelled model evidence, never browser or
-runtime proof. Ready-to-inspect artifacts retain acceptance_verified=false.
-The archivist uses Luna and cannot execute SQL; the controller files candidate
-lessons linked to run IDs. If archival cannot run, the controller still records
-the terminal outcome and a candidate receipt without spending beyond the deadline.
+Routes are private and configurable by role/team. Fresh native workers suggest
+Luna low for general assignments and Sol high for verification. HTTP-only setups
+keep their chosen provider. No unavailable model is silently substituted. Provider
+limits, workspace grants and installation capacity shared by chat and workers
+are acquired atomically. Each workflow freezes its own queued-work priority.
 
-SQLite stores conversations, the legacy contract queue, immutable proposals, runs,
-role session/usage snapshots, lessons and append-only application events. New
-workflow tables are additive to the initial schema. Process recovery marks prior
-active runs uncertain, never automatically replays them. UI views are bounded;
-older evidence remains in the database.
+## Execution
 
-Credit estimates are rough projections using documented token rates. Provider
-usage counters are recorded when available. Neither is an exact account debit or
-a dollar/spend cap. Dollar budget requests fail validation. Time, concurrency and
-retry limits are enforced in code rather than in a model prompt.
+`missions.py` admits versioned recipes from `workflows.json`:
 
-## Next execution boundary
+| Workflow | Actual boundary |
+| --- | --- |
+| `assemble_environment` | Observe, assign the complete catalog, assemble operating contracts, independently review, qualify and release the exact candidate. |
+| `interface_change` | Generate the approved stylesheet, review it, run real browser gates and promote the checked revision. |
+| `environment_check` | Compare current and retained observations without deployment. |
+| `operational_review` | Execute the registered read-only operating-review playbook and retain findings and unapproved next-work drafts. |
+| `capacity_probe` | Measure up to 32 reviewed inference canaries through selected existing routes; retain actual admission/transport evidence without deployment or model loading. |
 
-Repository work needs an explicit host capability boundary, selected worktree,
-acceptance commands and evidence checks before it can join this runner. Desktop
-work needs isolated contexts or an exclusive input lease. Broader team manifests
-are configuration only; they do not imply implemented workflows. Keep these
-capabilities separate from the currently qualified artifact workflows.
+`runbooks.py` validates dependency graphs and typed parameters against
+`operations.py`. Nine operations validate the book, inspect workspace/lanes,
+verify archives, resolve memory and experiences, compare the baseline, propose
+next work and compose a report. They append private receipts and update the
+rebuildable memory index; they do not mutate repositories, services, deployments,
+model weights or adopted policy. An interrupted claim is not replayed. A completed
+step is reusable only under the same immutable bindings. Successful diagnostics
+can still conclude that the environment needs attention.
 
-## ChatGPT integration
+Artifact/change-order, protected repository publication and desktop control remain
+separate scoped boundaries. Adding a recipe or registry label grants none of those
+tools. Remote delivery requires actual identities, runner bindings and qualification.
 
-The requested primary orchestrator is a dedicated ChatGPT Project with project
-instructions and selected context. Do not modify account-wide instructions.
-OpenAI documents project-scoped instructions and connected apps in projects:
-https://help.openai.com/en/articles/10169521-projects-in-chatgpt
+## Durable knowledge
 
-An MCP bridge is the intended structured connection for context, contracts, status,
-evidence and replies. Candidate tools: get_context, submit_work_order, get_status,
-get_evidence, submit_decision. Implement authentication and per-project capability
-checks before exposing these tools remotely. The browser chat currently connects
-to Codex only. No embedded ChatGPT session or project has been provisioned.
+`knowledge.py` adds append-only experiences, lessons and transitions. An experience
+comes from a real terminal mission, its outcome, versions, observations, role
+records and retained source seals. A caller cannot replace it with claimed success.
 
-Qualify whether the target ChatGPT surface supports the required connected app and
-continuation behavior. An iframe, a browser session, a model API, and a ChatGPT
-Project are distinct integrations. A model API does not inherit project history.
-Project-only memory currently has documented Work limitations; verify those
-against the chosen account before selecting a background orchestration mechanism.
-The initial bridge must support bounded request/reply even if unattended wakeup is
-unavailable. Do not claim arbitrary remote control of existing ChatGPT turns.
+Lessons progress from `candidate` to `evidence_verified` to `adopted`; invalidated
+and superseded history stays. Evidence checking verifies the original independent
+receipt, exact mission/revision, sealed report and runtime artifacts. Freeform
+advice remains semantically unassessed. Typed historical release facts have
+canonical text and exact predicate checks.
 
-Protocol references:
-- https://learn.chatgpt.com/docs/app-server
-- https://developers.openai.com/plugins/build/mcp-server
+Owner adoption is bound to the exact lesson hash. Guidance must match workspace,
+workflow, provider revision, recipe and controller version. It retains limits and
+counterexamples. New proposals freeze selected lesson IDs/hashes; actual worker
+input resolves the same originals. Adoption cannot change current work, tool grants
+or acceptance. Missing sources invalidate use without rewriting the outcome.
 
-## Deployment
+## Relations and interface
 
-Start host-native: Python, the installed Codex CLI and one private state directory.
-This avoids additional services and exposes actual host capabilities clearly.
+SQLite is primary truth. `memory.py` derives a term index and graph over requests,
+work, observations, grants, results, checks, releases, archives, experiences and
+lessons. Assigned checkers remain distinct from performed reviews. Relations
+include `yielded_experience`, `yielded_lesson`, `involved`, `contradicts`,
+`supersedes`, `adopted_by` and `evidence_checked_by`. Graph views contain bounded
+neighbourhoods of real nodes; missing IDs never synthesize invented sources.
 
-A future container can package the controller/UI with persistent local SQLite
-storage. Desktop, browser and repository execution stays in an authenticated host
-runner. Do not make container deployment depend on mounting all of HOME or the
-Docker socket. The optional X11 desktop adapter uses a role-bound five-minute lease for one
-monitor. Frames stay in memory. A requested pointer operation checks a fresh
-frame, the pinned application and its current bounds. Closing the controller,
-changing the role permission, or stopping the session revokes the grant. SQLite
-records the frame digest, action and native turn receipt.
+The loopback server validates Host/Origin and per-launch CSRF. Chat returns a
+structured natural reply plus an optional proposal. Ambiguous objects and unknown
+authority fields fail closed. Follow-ups become separate unapproved intents
+against the resulting live base. User text uses safe DOM construction.
 
-A container alone is not a portable desktop-control solution. A container recipe
-will ship after controller/host separation is implemented and tested.
+Team preserves the full grid. Operating memory exposes experiences, lessons,
+relations and runbooks on demand. The accepted live frontend uses the main URL;
+refresh preserves the private conversation instead of nesting another interface.
 
-## Development using the interface
+## Promotion
 
-Freeze a stable release and its acceptance criteria. Create a candidate Git
-worktree with separate runtime state and bounded work orders. The stable controller
-coordinates improvement; candidate code cannot replace that controller or alter
-its ledger. Independent checks evaluate tests and change evidence. Promotion is a
-separate recorded operation with migration/rollback verification and an explicit
-release policy. Never recursively clone credentials, runtime databases or live
-profiles into the candidate. A version label is not evidence of release readiness.
+One approval already carries its displayed local scope through rapid-dev,
+rapid-test, stage and live at the same revision. Regression, health, staged browser
+and main-page readback gates remain independent. Candidate code cannot replace the
+stable controller or migrate its database. Controller upgrades, standing policies,
+remote CI/CD and recovery actions need their own explicit release contracts.
+Browser checks cover their declared conditions, not universal visual quality.

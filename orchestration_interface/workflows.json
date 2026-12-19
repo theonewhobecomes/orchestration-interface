@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "default": "assemble_environment",
+  "workflows": [
+    {
+      "id": "assemble_environment",
+      "name": "Assess and assemble this workspace",
+      "description": "Observe this installation, agree its bounds, assign every manager and role, assemble their operating contracts, independently check the result and deploy the exact revision through all four environments.",
+      "operations": [
+        "observe",
+        "scope",
+        "managers",
+        "specialists",
+        "assemble",
+        "independent_review",
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "default_seconds": 1800,
+      "default_concurrency": 3,
+      "writes": [
+        "orchestration_interface/static/team_plan.json"
+      ],
+      "acceptance": [
+        "Every catalog role and manager has an attributable result or an explicit controller/human decision; configured folders do not count as model runs.",
+        "Every generated contract identifies its responsibility, evidence, inputs, outputs, bounds, procedure, independent checker and escalation route.",
+        "All generated contracts stay inside the approved workspace and capability grant; no host services or private identities are changed.",
+        "Independent structural and browser checks pass before the same exact revision is staged and promoted to live.",
+        "The main conversation and draft survive promotion; refreshing the main page opens live without nesting another interface."
+      ]
+    },
+    {
+      "id": "interface_change",
+      "name": "Improve this interface",
+      "description": "Turn a concrete chat request into a scoped presentation change, an independent review, browser checks and one recorded local release.",
+      "operations": [
+        "scope",
+        "build",
+        "independent_review",
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "default_seconds": 900,
+      "default_concurrency": 2,
+      "writes": [
+        "orchestration_interface/static/theme.css"
+      ],
+      "acceptance": [
+        "The requested presentation change is implemented in the running interface.",
+        "The conversation remains usable at desktop and phone widths."
+      ]
+    },
+    {
+      "id": "environment_check",
+      "name": "Check this environment",
+      "description": "Compare current observations and contracts with the accepted installation. Report drift and prepare a repair proposal without changing the running environment.",
+      "operations": [
+        "observe",
+        "independent_review",
+        "report"
+      ],
+      "default_seconds": 300,
+      "default_concurrency": 1,
+      "writes": [],
+      "acceptance": [
+        "Dated observations and differences are reported with source references.",
+        "No deployment, model load or host-service change occurs."
+      ]
+    },
+    {
+      "id": "operational_review",
+      "name": "Review the operating environment",
+      "description": "Run the versioned operational-review playbook: inspect the workspace and environment lanes, verify original archives, retrieve related evidence and experiences, compare the accepted baseline, and propose next work without deploying a repair.",
+      "operations": [
+        "scope",
+        "validate",
+        "workspace",
+        "environments",
+        "archives",
+        "retrieval",
+        "experience",
+        "baseline",
+        "next_work",
+        "report"
+      ],
+      "default_seconds": 180,
+      "default_concurrency": 1,
+      "writes": [],
+      "acceptance": [
+        "Each controller operation retains its actual sources, dependency bindings and outcome; no model turn or deployment is inferred.",
+        "Missing or changed original evidence suppresses cached reuse and produces an explicit diagnostic.",
+        "Environment differences and next work are proposed without changing services, loading models or deploying.",
+        "The resulting report and operational experience remain linked to this approved workflow."
+      ]
+    },
+    {
+      "id": "capacity_probe",
+      "name": "Check routing and concurrency",
+      "description": "Run a bounded set of small inference canaries through selected configured routes. Measure actual admission, queues and response timing without changing models, services or deployments.",
+      "operations": [
+        "scope",
+        "providers",
+        "probe",
+        "report"
+      ],
+      "default_seconds": 180,
+      "default_concurrency": 3,
+      "default_priority": "normal",
+      "writes": [],
+      "acceptance": [
+        "Each selected route receives only its frozen bounded canaries with a unique request/role identity and original provider receipt.",
+        "Admission never exceeds the approved workflow, installation or shared provider limits; failed or uncertain calls are not replayed.",
+        "The report separates queuing, provider timing and observed native/provider requests from unverified remote physical concurrency.",
+        "No deployment, model load, host provisioning or automatic model-quality claim occurs."
+      ]
+    }
+  ]
+}

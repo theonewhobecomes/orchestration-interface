@@ -216,7 +216,7 @@ class Planning:
             for kind, facts, status in self._capture(review, deadline):
                 if time.monotonic() >= deadline:
                     raise ValueError("Inspection time limit reached")
-                if len(_encoded(facts).encode()) > 8192:
+                if len(_encoded(facts).encode()) > (32768 if kind == "role_catalog" else 8192):
                     raise ValueError("A bounded evidence category exceeded its size limit")
                 evidence_id = "evidence:" + _identity({"baseline": value["id"], "kind": kind, "facts": facts})
                 evidence = {"id": evidence_id, "kind": kind, "facts": facts,
@@ -507,7 +507,7 @@ class Planning:
             self._link(db, "run:" + run_id, "uses_baseline", context["baseline_id"])
             month = _month(context.get("month"))
             actual = {role["id"]: role for role in run["roles"]}
-            if not isinstance(role_results, list) or len(role_results) > 64:
+            if not isinstance(role_results, list) or len(role_results) > 128:
                 raise ValueError("Use bounded native role results")
             seen = set()
             for role in role_results:

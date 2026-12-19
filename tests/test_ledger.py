@@ -66,7 +66,7 @@ class LedgerTests(unittest.TestCase):
 
     def test_fleet_has_ten_distinct_teams_and_no_director_delegation(self):
         fleet = fleet_manifest()
-        self.assertEqual(len({t["id"] for t in fleet["teams"]}), 10)
+        self.assertEqual(len({t["id"] for t in fleet["teams"]}), 27)
         self.assertTrue(all(1 <= t["max_specialists"] <= 8 for t in fleet["teams"]))
         self.assertGreater(len({t["max_specialists"] for t in fleet["teams"]}), 1)
         self.assertEqual(fleet["director"]["subagents"], 0)

@@ -5,25 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111719">
   <meta name="oi-token" content="__OI_CSRF__">
+  <meta name="oi-revision" content="__OI_REVISION__">
   <title>Orchestration Interface</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/panels.css">
   <script src="/app.js" defer></script>
   <script src="/assembly.js" defer></script>
   <script src="/projects.js" defer></script>
+  <link rel="stylesheet" href="/onboarding.css">
+  <script src="/onboarding.js" defer></script>
+  <link rel="stylesheet" href="/operating.css">
+  <link rel="stylesheet" href="/pipeline.css">
+  <link rel="stylesheet" href="/performance.css">
+  <script src="/performance.js" defer></script>
+  <script src="/operating.js" defer></script>
+  <link rel="stylesheet" href="/missions.css">
+  <link rel="stylesheet" href="/theme.css">
+  <script src="/missions.js" defer></script>
+  <link rel="stylesheet" href="/workshop.css">
+  <script src="/workshop.js" defer></script>
+  <link rel="stylesheet" href="/manifest.css">
+  <script src="/manifest.js" defer></script>
 </head>
 <body>
   <div class="app">
     <header>
       <div class="identity"><span class="mark" aria-hidden="true">oi</span><div><strong>Orchestration Interface</strong><span class="subtitle" id="project-label"></span></div></div>
-      <div class="header-actions"><button id="projects-toggle" hidden class="quiet" aria-controls="projects-panel" aria-expanded="false">Projects</button><button id="assembly-open" aria-haspopup="dialog" aria-controls="assembly-dialog">Set up</button><button id="fleet-toggle" class="quiet" aria-controls="fleet-panel" aria-expanded="false">Fleet</button></div>
+      <div class="header-actions"><button id="projects-toggle" hidden class="quiet" aria-controls="projects-panel" aria-expanded="false">Projects</button><button id="setup-open" aria-haspopup="dialog" aria-controls="setup-dialog">Set up</button><button hidden id="assembly-open" aria-haspopup="dialog" aria-controls="assembly-dialog">Set up</button><button id="fleet-toggle" class="quiet" aria-controls="fleet-panel" aria-expanded="false">Team</button></div>
     </header>
     <nav id="running-environments" class="running-environments" aria-label="Running environments" hidden></nav>
-    <div class="connection-bar"><div class="connection-label"><span id="connection-light" class="session-light" aria-hidden="true"></span><span id="connection-status">Codex chat · disconnected</span></div><button id="connect" class="text-button">Check connection</button></div>
+    <nav id="thread-nav" aria-label="Workspace">
+      <button type="button" class="text-button" id="conversation-open" aria-pressed="true">Conversation</button>
+      <button type="button" class="text-button" id="manifest-open" aria-pressed="false" aria-controls="manifest">Manifest</button>
+      <button id="performance-open" class="text-button" aria-haspopup="dialog" aria-controls="performance-dialog">Operations</button>
+    </nav>
+    <div class="connection-bar"><div class="connection-label"><span id="connection-light" class="session-light" aria-hidden="true"></span><span id="connection-status">No chat provider selected</span></div><button id="connect" class="text-button">Check connection</button></div>
     <main>
       <aside id="projects-panel" aria-label="Projects" hidden>
         <div class="panel-heading"><h2>Projects</h2><button class="quiet" id="projects-close" aria-label="Close projects">Close</button></div>
         <nav id="project-list" aria-label="Project browser"></nav>
+        <button type="button" id="workshop-return" class="text-button" aria-haspopup="dialog">Example mission</button>
         <button id="calendar-open" class="text-button" aria-haspopup="dialog" aria-controls="calendar-dialog">Calendar</button>
         <button id="environments-open" class="text-button" aria-haspopup="dialog" aria-controls="environments-dialog">Environments</button>
         <button id="project-brief-open" class="text-button" aria-haspopup="dialog" aria-controls="document-dialog">Brief</button>
@@ -31,9 +52,94 @@
         <form id="project-form"><label>Project folder<input name="path" placeholder="Absolute path" required></label><button>Open project</button><p id="project-error" role="alert"></p></form>
         </div>
       </aside>
+      <section id="manifest" aria-label="Manifest" hidden>
+        <div class="mf-head">
+          <div><h1>Manifest</h1><p id="mf-state">Reading project activity…</p></div>
+          <div class="mf-tabs" aria-label="Manifest views" role="group">
+            <button data-mf-view="thread" aria-pressed="true">Thread</button>
+            <button data-mf-view="routines" aria-pressed="false">Routines</button>
+            <button data-mf-view="access" aria-pressed="false">Tools</button>
+            <button data-mf-view="watch" aria-pressed="false">Watch</button>
+          </div>
+        </div>
+        <p id="mf-feedback" role="status" hidden></p>
+        <section id="mf-thread" aria-label="Coordination thread">
+          <div class="mf-filter"><label>Show <select id="mf-filter" aria-label="Filter by thread"><option value="">All activity</option></select></label>
+            <button class="text-button" id="mf-brief" aria-pressed="false">Summary</button>
+            <button class="text-button" id="mf-refresh">Refresh</button></div>
+          <div class="mf-stream" tabindex="0" aria-label="Manifest messages">
+            <button id="mf-older" class="quiet" hidden>Earlier entries</button>
+            <div id="mf-list"></div>
+          </div>
+          <form id="mf-form">
+            <div class="mf-row">
+              <label>To <select id="mf-to"></select></label>
+              <label>Post as <select id="mf-kind"><option value="handoff">Handoff</option><option value="decision">Decision</option><option value="blocker">Blocker</option><option value="lesson">Lesson</option></select></label>
+            </div>
+            <label class="sr-only" for="mf-body">Manifest note</label>
+            <textarea id="mf-body" maxlength="1200" required rows="2" placeholder="What changed? Who takes the next step?"></textarea>
+            <div class="mf-actions"><small id="mf-scope"></small><button type="submit">Post</button></div>
+          </form>
+        </section>
+        <section id="mf-routines" class="mf-scroll" aria-label="Routines" hidden>
+          <div class="mf-actions"><div><h2>Repeatable work</h2><p>Prepare a sequence once. Review each result before moving on.</p></div>
+          <button id="mf-check" class="quiet">Check triggers</button></div>
+          <details id="mf-new"><summary>New routine</summary>
+            <form id="mf-create">
+              <label>Template<select id="mf-template"></select></label>
+              <label>Goal<input id="mf-goal" required maxlength="600" placeholder="What should the team verify?"></label>
+              <div id="mf-custom" hidden>
+                <label>Title<input id="mf-title" maxlength="80"></label>
+                <label>One prompt per line<textarea id="mf-steps" rows="4" placeholder="Check {goal} against {receipt}"></textarea></label>
+                <small>Up to 8 steps. Use {goal}, {previous} and {receipt} to carry context forward.</small>
+              </div>
+              <ol id="mf-preview"></ol>
+              <label>When<select id="mf-trigger"></select></label>
+              <label id="mf-when" hidden>Minutes<input id="mf-minutes" type="number" min="1" max="43200" value="15"></label>
+              <label id="mf-condition-row" hidden>For<select id="mf-condition"></select></label>
+              <div class="mf-actions"><small>Triggers queue a review. No model calls or deployments.</small><button>Create routine</button></div>
+            </form>
+          </details>
+          <div id="mf-items"></div>
+        </section>
+        <section id="mf-access" class="mf-scroll" aria-label="Tool sharing" hidden>
+          <div class="mf-actions"><h2>Share tools with a team</h2><button class="quiet" id="mf-refresh-tools">Refresh reads</button></div>
+          <p>Choose what a manager can share. Handoff lets a role post in Manifest. All other tools are read-only.</p>
+          <div id="mf-grants"></div>
+          <form id="mf-grant-form">
+            <label>Manager<select id="mf-manager" required></select></label>
+            <label>Specialist<select id="mf-specialist"></select></label>
+            <fieldset id="mf-tools"><legend>Read-only MCP tools</legend></fieldset>
+            <label id="mf-ttl">Minutes<input type="number" id="mf-duration" min="1" max="240" value="30" required></label>
+            <label>What justifies this access?<input id="mf-reason" required maxlength="240" placeholder="Evidence, lesson and limits. Leave out secrets."></label>
+            <div class="mf-actions"><small id="mf-policy"></small><button id="mf-authorize">Grant access</button></div>
+          </form>
+          <details><summary>Recent decisions and reads</summary><div id="mf-history"></div></details>
+        </section>
+        <section id="mf-watch" class="mf-scroll" aria-label="Installer watch" hidden>
+          <h2>Bring your coding agent along</h2>
+          <p id="mf-watch-state"></p>
+          <div class="mf-actions" id="mf-monitor" hidden><button id="mf-ask">Write to installer</button><button class="quiet" id="mf-disconnect">End watch</button></div>
+          <label>Session length<select id="mf-seconds"><option value="900">15 minutes</option><option value="3600">1 hour</option><option value="14400">4 hours</option></select></label>
+          <p>Give this prompt to the agent running in this installation folder. Keep its input open so it can reply.</p>
+          <pre id="mf-instructions"></pre>
+          <button id="mf-copy">Copy installer prompt</button>
+          <p>Watch shares project status and new notes you address to Installer. The poller checks timers. Only an attached agent can answer. Stop at any time.</p>
+        </section>
+      </section>
       <section class="conversation" aria-label="Conversation">
+        <div id="setup-banner" class="setup-banner"><div><strong>Start locally. Choose what connects.</strong><p>Try a mission offline or choose a provider for chat.</p></div><button id="setup-banner-start" class="quiet">Configure chat</button></div>
+        <section id="mission-hub" class="mission-hub" aria-labelledby="mission-heading" hidden>
+          <div class="mission-intro"><div><span id="mission-kicker" class="mission-kicker">First mission</span><h2 id="mission-heading">Make this workspace yours.</h2><p id="mission-description">Assess the environment, assemble your teams and prove a real release.</p></div><button id="mission-open" aria-haspopup="dialog" aria-controls="mission-dialog">Review first mission</button></div>
+          <div id="mission-counts" class="mission-counts" role="status"></div>
+          <p id="mission-queued" class="form-footnote" role="status" hidden></p>
+          <ol id="mission-progress" class="mission-progress" aria-label="Mission progress" hidden></ol>
+          <div class="mission-inline-actions"><button id="mission-evidence-open" class="text-button" hidden>Evidence</button><button id="mission-stop" class="quiet" hidden>Stop mission</button></div>
+          <p id="mission-inline-error" class="form-error" role="alert" hidden></p>
+        </section>
+        <div id="release-notice" class="release-notice" role="status" hidden><span id="release-description">An update is ready.</span><button id="release-refresh" class="quiet">Refresh live</button></div>
         <div id="transcript" tabindex="0" role="log" aria-label="Conversation messages" aria-live="off">
-          <div id="welcome" class="welcome"><h1>What are we<br>working on?</h1><div class="suggestions"><button data-prompt="Help me turn this idea into a bounded plan: ">Shape an idea</button><button id="try-run">Try a run</button></div></div>
+          <div id="welcome" class="welcome"><h1>What are we<br>working on?</h1><p>Start with a restore check. See what the team remembers, what it questions and where it stops.</p><div class="suggestions"><button type="button" id="workshop-open" aria-haspopup="dialog">Try a mission <span aria-hidden="true">↗</span></button><button data-prompt="Help me assess and assemble this workspace. ">Assemble my workspace</button><button data-prompt="Help me turn this idea into a scoped change: ">Shape an idea</button><button id="try-run" hidden>Try a run</button></div></div>
           <div id="messages"></div>
           <article id="stream" class="message assistant" hidden><div class="message-head"><span class="speaker">Local director · Codex</span><button id="stream-copy"></button></div><div class="message-body"></div></article>
           <div id="run-region" aria-live="polite" aria-atomic="false"></div>
@@ -43,13 +149,16 @@
           <form id="chat-form" class="composer">
             <label class="sr-only" for="prompt">Message the local director</label>
             <textarea id="prompt" rows="2" maxlength="12000" placeholder="An idea, a question, a next step…"></textarea>
-            <div class="composer-actions"><span id="composer-state">Codex · planning</span><div><button type="button" id="prepare-run" class="quiet">Prepare run</button><button type="button" id="stop" class="quiet" hidden>Stop</button><button type="submit" id="send">Send</button></div></div>
+            <div class="composer-actions"><span id="composer-state">Orchestrator · ready for conversation</span><div><button type="button" id="prepare-run" class="quiet" hidden>Prepare run</button><button type="button" id="stop" class="quiet" hidden>Stop</button><button type="submit" id="send">Send</button></div></div>
           </form>
 
         </div>
       </section>
       <aside id="fleet-panel" hidden aria-label="Fleet and work orders">
-        <div class="panel-heading"><div><h2>Fleet & orders</h2></div><button id="fleet-close" class="quiet" aria-label="Close fleet panel">Close</button></div>
+        <div class="panel-heading"><div><h2>Your team</h2></div><button id="fleet-close" class="quiet" aria-label="Close fleet panel">Close</button></div>
+        <p id="team-summary" class="form-footnote">Teams are configured; work starts with an approved mission.</p><div id="team-defaults" class="team-defaults" aria-label="Default responsibilities"></div>
+        <button id="full-catalog-toggle" class="text-button" aria-expanded="false" aria-controls="teams">Full catalog</button>
+        <button id="operating-open" class="text-button" aria-haspopup="dialog" aria-controls="operating-dialog">Experiences, lessons and runbooks</button>
 
         <div class="fleet-usage" aria-label="Usage"><span id="fleet-remaining">Usage —</span><span id="fleet-credits">Credits —</span></div>
         <div class="fleet-breakdown" data-view="Breakdown"><div id="fleet-usage-detail"></div><button type="button" id="fleet-usage-refresh" class="text-button">Refresh usage</button><p id="fleet-usage-status" role="status"></p></div>
@@ -59,13 +168,62 @@
         <div class="fleet-progress"><span id="fleet-rollcall" role="status">Roster idle</span><button type="button" id="fleet-stop" class="quiet" hidden>Stop</button><a id="fleet-replica" hidden target="_blank" rel="noopener">Open replica</a></div>
         <p id="fleet-round-error" class="form-error"></p>
         <section id="agent-card" class="agent-card" aria-labelledby="agent-card-name" hidden><div class="panel-heading"><strong id="agent-card-name"></strong><button type="button" id="agent-card-close" class="quiet" aria-label="Close agent card">Close</button></div><p id="agent-card-role"></p><p id="agent-card-detail"></p><p id="agent-card-tools"></p><div id="agent-settings" data-view="Agent settings"><form id="agent-settings-form"><label>Agent name<input id="agent-setting-name" maxlength="80" required></label><label>Instructions<textarea id="agent-setting-instructions" rows="3" maxlength="800"></textarea></label><label>Desktop permission<select id="agent-setting-desktop"><option value="off">Off</option><option value="safe">Safe · observe only</option><option value="full-send">Full send · scoped input</option></select></label><p class="form-footnote">Saved settings apply to future turns.</p><button id="agent-settings-save" class="quiet">Save agent</button><p id="agent-settings-status" role="status"></p></form></div><div id="agent-desktop" data-view="Desktop"><form id="agent-desktop-form"><p id="agent-desktop-availability" role="status">Checking desktop capability…</p><label>Monitor<select id="agent-desktop-monitor" required></select></label><label>Role session<select id="agent-desktop-session"></select></label><label>Mode<select id="agent-desktop-mode"><option value="safe">Safe · observe only</option><option value="full-send">Full send · scoped pointer action</option></select></label><p id="agent-desktop-scope" class="form-footnote"></p><label class="desktop-consent"><input id="agent-desktop-consent" type="checkbox" required><span>Allow this monitor and role session for 5 minutes.</span></label><div class="agent-setting-row"><button id="agent-desktop-start" class="quiet">Start</button><button id="agent-desktop-stop" class="quiet" type="button" hidden>Stop</button></div><p id="agent-desktop-status" role="status"></p><div id="agent-desktop-instruction" hidden><p class="form-footnote">Run one step sends this monitor’s current frame to Codex. View frame stays local.</p><label>Next instruction<textarea id="agent-desktop-task" rows="2" maxlength="600" placeholder="One task for this monitor and session"></textarea></label><div class="agent-setting-row"><button id="agent-desktop-step" class="quiet" type="button">Run one step</button><button id="agent-desktop-frame" class="quiet" type="button">View frame</button></div></div><img id="agent-desktop-image" hidden alt="Current frame from the selected monitor"></form></div><div class="agent-card-action"><span id="agent-card-state"></span><button type="button" id="agent-open">Open</button></div><p id="agent-open-status" role="status"></p></section>
-        <div id="fleet-orders" class="drawer-actions" data-view="Work orders"><div class="section-heading"><button id="new-order" class="quiet">New order</button></div>
+        <div id="fleet-orders" class="drawer-actions" data-view="Work orders"><div class="section-heading"><button id="new-order" class="quiet">New order</button><button id="advanced-artifact-run" class="text-button">Advanced artifact run</button></div>
         <div id="orders"></div>
         </div>
         <div id="coordination-panel" class="drawer-actions" data-view="Coordination"><p id="coordination-summary" class="form-footnote" role="status"></p><div id="coordination-managers"></div><div class="coordination-actions"><button id="coordination-watch" class="quiet">Register managers</button></div><p id="coordination-watch-status" class="form-footnote"></p><div id="coordination-active" aria-live="polite"></div><section aria-label="Recent activity"><h3>Recent activity</h3><div id="coordination-activity"></div></section><div id="meeting-settings" data-view="New meeting"><form id="coordination-form"><label>Kind<select id="coordination-kind"><option value="meeting">Meeting</option><option value="discussion">Discussion</option><option value="vote">Vote</option><option value="peer_review">Peer review</option></select></label><label>Topic<input id="coordination-topic" maxlength="600" required></label><fieldset id="coordination-participants"><legend>Managers</legend></fieldset><button id="coordination-review">Review</button></form><section id="coordination-review-panel" hidden><p id="coordination-review-text" class="form-footnote"></p><button id="coordination-start">Start meeting</button></section><p id="meeting-error" class="form-error" role="alert"></p></div><p id="coordination-error" class="form-error" role="alert"></p></div>
       </aside>
     </main>
   </div>
+
+  <dialog id="mission-dialog" aria-labelledby="mission-dialog-title">
+    <div class="panel-heading"><div><span class="mission-kicker" id="mission-dialog-phase">Set the scope</span><h2 id="mission-dialog-title">Workspace mission</h2></div><button id="mission-close" class="quiet" aria-label="Close mission">Close</button></div>
+    <p class="mission-lead" id="mission-lead"></p>
+    <form id="mission-form">
+      <label>Workflow<select id="mission-workflow"><option value="assemble_environment">Assess and assemble this workspace</option></select></label>
+      <label>What should this achieve?<textarea id="mission-objective" rows="3" maxlength="12000" placeholder="Build the teams and operating contracts this workspace needs, and prove the full path to live."></textarea></label>
+      <div class="mission-limits"><label>Time limit <span>Minutes</span><input id="mission-seconds" type="number" min="1" max="60" step="any" value="30" required></label><label>Parallel model turns<input id="mission-agents" type="number" min="1" max="32" value="3" required></label><label>Priority<select id="mission-priority"><option value="high">High</option><option value="normal" selected>Normal</option><option value="background">Background</option></select></label></div>
+      <label class="mission-consent"><input id="mission-adaptive" type="checkbox" checked><span>Adapt concurrency within this cap and each provider's limit. Priority selects queued work; running turns continue.</span></label>
+      <label id="mission-probe-label" hidden>Routes to check<input id="mission-probe-routes" placeholder="Comma-separated route IDs; blank selects up to eight configured routes"><span class="form-footnote">For 9–32 parallel turns, allow one check per slot. Review the exact call count and route limits before approval.</span></label>
+      <label class="mission-consent"><input id="mission-host-facts" type="checkbox" checked><span>Read basic platform, toolchain and workspace observations for this assessment.</span></label>
+      <p class="form-footnote">Writes stay in this workspace. Host services, credentials, other projects and private identities stay outside this grant. Model discovery does not load a model.</p>
+      <details class="mission-routing"><summary>Providers and coding-agent handoff</summary><p class="form-footnote">Use your configured routes for this mission. Codex reuses the account signed in here and shares its allowance. Local and compatible HTTP models use the exact provider and model chosen in the route; failed calls are recorded.</p><div id="mission-provider-routes"></div><p class="form-footnote">Your installer agent can add a route, qualify it and prepare an updated review before you approve. Keep keys in private provider settings.</p><p id="mission-installer-instruction" class="mission-handoff"></p><button id="mission-copy-instruction" type="button" class="text-button">Copy installer instruction</button></details>
+      <div class="dialog-actions"><span class="form-footnote">Review reads observations. It starts no model work.</span><button id="mission-review" type="submit">Review mission</button></div>
+    </form>
+    <section id="mission-review-panel" hidden aria-label="Approve this exact mission">
+      <p id="mission-review-objective"></p><h3>What to verify</h3><ul id="mission-acceptance" class="acceptance-list"></ul>
+      <p id="mission-review-bounds" class="form-footnote"></p><p id="mission-review-repair-note" class="form-footnote" hidden></p><p id="mission-review-scope" class="form-footnote"></p><div id="mission-review-routes" aria-label="Frozen inference routes"></div>
+      <div class="dialog-actions"><button id="mission-edit" class="quiet">Change bounds</button><button id="mission-start">Approve and run</button></div>
+    </section>
+    <section id="mission-evidence" hidden aria-label="Mission evidence"><h3>What actually happened</h3><p id="mission-evidence-summary"></p><div id="mission-evidence-records"></div><p id="mission-archive-status" class="form-footnote"></p><a id="mission-example-link" hidden target="_blank" rel="noopener">Read the saved workflow example</a></section>
+    <p id="mission-error" class="form-error" role="alert"></p>
+  </dialog>
+
+  <dialog id="setup-dialog" aria-labelledby="setup-title">
+    <div class="panel-heading"><h2 id="setup-title">Your workspace, ready to work</h2><button id="setup-close" class="quiet" aria-label="Close guided setup">Close</button></div>
+    <p id="setup-status" role="status" aria-live="polite"></p><p id="setup-summary" class="form-footnote"></p>
+    <form id="setup-form">
+      <label>Workspace name <span>Optional</span><input id="setup-name" maxlength="80" autocomplete="off"></label>
+      <label>Where are you installing?<select id="setup-hosting"><option value="current">This machine</option><option value="vm">Inside a virtual machine</option><option value="container">Inside a container</option><option value="microcluster">On a microcluster node</option></select></label>
+      <p class="form-footnote">We recommend a dedicated Linux VM or container. Your coding agent can prepare it before setup. This choice records where you are running; it does not create infrastructure.</p>
+      <label>Main conversation<select id="setup-provider" required><option value="unconfigured" disabled selected>Choose a provider…</option><option value="local">Local model server</option><option value="featherless">Featherless</option><option value="codex">Codex · uses Codex allowance</option><option value="compatible">Compatible HTTP provider</option></select></label>
+      <p id="setup-provider-note" class="form-footnote"></p>
+      <p id="setup-data-note" class="form-footnote">The selected chat provider receives your prompts, conversation context, relevant project memory and any imported identity profile. Workers receive their assigned tasks and evidence. Choose local routes for both to keep inference on your own servers.</p>
+      <div id="setup-provider-fields" hidden><label id="setup-key-label">Provider API key<input id="setup-key" type="password" autocomplete="off" maxlength="4096"></label><label>Model ID<input id="setup-model" maxlength="200" placeholder="Exact model ID from your provider"></label></div>
+      <div id="setup-local-fields" hidden><label>API URL<input id="setup-endpoint" type="url" value="http://127.0.0.1:11434/v1" placeholder="An explicit endpoint ending in /v1"></label></div>
+      <button id="setup-discover" type="button" class="text-button">Find local models</button><div id="setup-discovery" role="status"></div>
+      <label>Workers<select id="setup-worker-provider"><option value="same">Same provider · suggested worker profile</option><option value="codex">Codex · Luna build / Sol check</option><option value="local">A different local model</option><option value="compatible">A different compatible HTTP provider</option><option value="featherless">A different Featherless model</option><option value="keep" hidden>Keep configured worker routes</option></select></label>
+      <p id="setup-worker-note" class="form-footnote">Worker routes are qualified before setup spends model turns.</p>
+      <div id="setup-worker-fields" hidden><label>Worker model ID<input id="setup-worker-model" maxlength="200" placeholder="Exact model ID"></label><label id="setup-worker-endpoint-label">Worker API URL<input id="setup-worker-endpoint" type="url" placeholder="An explicit endpoint ending in /v1"></label><label>Worker API key <span>Optional for local servers</span><input id="setup-worker-key" type="password" autocomplete="off" maxlength="4096"></label></div>
+      <label>Orchestrator identity<select id="setup-identity"><option value="new">Start fresh</option><option value="existing">Bring an existing identity</option></select></label>
+      <div id="setup-identity-fields" hidden><label>Name<input id="setup-identity-name" maxlength="80"></label><label>Identity profile<textarea id="setup-identity-context" rows="4" maxlength="24000" placeholder="Identity, voice, commitments and the context you want carried forward"></textarea></label><label>Or choose a text profile<input id="setup-import-file" type="file" accept=".md,.txt,text/plain,text/markdown"></label><p class="form-footnote">Stored privately. Original files stay intact. For a larger history or existing runtime, ask your installer agent to assess and adapt it before proceeding.</p></div>
+      <div class="dialog-actions"><button id="setup-advanced" type="button" class="text-button">Advanced setup</button><button id="setup-review-button" type="submit">Review and continue</button></div>
+    </form>
+    <section id="setup-review" hidden><h3>Bring it online</h3><p id="setup-scope"></p><p id="setup-target"></p><p class="form-footnote">Up to 15 minutes and two short turns through your selected worker routes. Stage and live start only after qualification passes. The full assessment mission follows setup.</p><button id="setup-launch">Set up my workspace</button></section>
+    <section id="setup-progress" hidden><ol id="setup-steps"></ol><div class="dialog-actions"><button id="setup-stop" hidden class="quiet">Stop setup</button><button id="setup-resume" hidden>Resume setup</button></div></section>
+    <p id="setup-error" role="alert"></p><button id="setup-change-provider" hidden class="text-button">Change chat connection</button><button id="setup-login" class="text-button">Sign in to Codex</button>
+    <section id="setup-ready" hidden><h3>Now assemble your working team.</h3><p>The installation is healthy. Your first mission assesses its real environment, gives every manager and agent a substantive assignment, builds their operating contracts, and proves a release.</p><button id="setup-first-mission">Review first mission</button><details class="mission-routing"><summary>Keep your installer alongside you</summary><p>Ask your local coding agent to help with this mission and requested improvements for a bounded window:</p><p id="setup-watch-prompt"></p><p id="setup-observer" role="status"></p></details></section>
+  </dialog>
   <dialog id="assembly-dialog" aria-labelledby="assembly-title">
     <div class="panel-heading"><div><h2 id="assembly-title">Set up project</h2></div><button type="button" id="assembly-close" class="quiet" aria-label="Close setup">Close</button></div>
     <p id="assembly-status" class="panel-note" role="status" aria-live="polite">Loading your settings…</p>
@@ -167,7 +325,37 @@
       <p id="order-error" role="alert"></p><button type="submit" id="order-submit">Queue work order</button>
     </form>
   </dialog>
+  <dialog id="operating-dialog" aria-labelledby="operating-title"><div class="panel-heading"><h2 id="operating-title">Operating memory</h2><button id="operating-close" class="quiet">Close</button></div><p id="operating-summary" class="form-footnote"></p><nav class="operating-tabs" aria-label="Operating memory views"><button data-operating-tab="experiences" aria-selected="true">Experiences</button><button data-operating-tab="lessons" aria-selected="false">Lessons</button><button data-operating-tab="relations" aria-selected="false">Relations</button><button data-operating-tab="runbooks" aria-selected="false">Runbooks</button></nav><div id="operating-content"></div><p id="operating-status" role="status"></p><button id="operating-refresh" class="quiet">Refresh evidence</button></dialog>
   <dialog id="section-reader" class="section-view" aria-labelledby="section-reader-title"><div class="panel-heading"><h2 id="section-reader-title"></h2><button type="button" class="quiet" id="section-reader-close">Close</button></div><div id="section-reader-content"></div></dialog>
   <dialog id="document-dialog" aria-labelledby="document-title"><div class="panel-heading"><h2 id="document-title">Brief</h2><div class="document-actions"><button id="document-copy" class="text-button">Copy</button><button id="document-close" class="quiet" aria-label="Close document">Close</button></div></div><article id="document-content" class="document-content"></article><div class="document-footer"><a id="document-download" hidden download>Download</a><p id="document-status" class="form-footnote" role="status"></p></div></dialog>
+  <dialog id="performance-dialog" aria-labelledby="performance-title">
+    <div class="panel-heading"><h2 id="performance-title">Operations</h2><button id="performance-close" class="quiet">Close</button></div>
+    <p id="performance-observed" class="form-footnote"></p><p id="performance-summary" role="status"></p>
+    <div id="performance-capacity"></div><div id="performance-routes"></div><div id="performance-requests"></div><div id="performance-intents"></div>
+    <details id="performance-policy"><summary>Scheduling policy and bounds</summary><pre id="performance-policy-data"></pre></details>
+    <p id="performance-error" role="status"></p><button id="performance-refresh" class="quiet">Refresh operations</button>
+  </dialog>
+  <dialog id="workshop" aria-labelledby="lab-title">
+    <div class="lab-bar"><span class="eyebrow">EXAMPLE MISSION &nbsp; / &nbsp; 01</span>
+      <button id="lab-close" class="quiet" aria-label="Close example mission">Close</button></div>
+    <section class="lab-body">
+      <h2 id="lab-title">Can we trust the restore?</h2>
+      <p>A teammate says the restore passed. Verify the count before anyone promotes the copy.</p>
+      <div id="lab-plan" aria-label="Suggested three-machine layout"></div>
+      <div class="lab-scope">Run the application step here with synthetic SQLite data and a simulated clock. The database and infrastructure steps are optional. No model calls, VM creation or personal data imports.</div>
+      <div class="lab-actions"><button id="lab-run" disabled>Run rehearsal</button><button id="lab-copy" class="quiet" disabled>Copy agent prompt</button></div>
+      <div id="lab-status" role="status"></div>
+      <div id="lab-result" hidden>
+        <div class="lab-outcome"><div><span class="eyebrow">RESTORE ON HOLD</span><h3 id="lab-verdict"></h3></div><strong id="lab-count"></strong></div>
+        <ol id="lab-checks"></ol>
+        <button id="lab-manifest" type="button" class="quiet">Follow in Manifest</button>
+        <details id="lab-memory"><summary>What the next turn remembers</summary><p id="lab-summary"></p><div id="lab-ranking"></div></details>
+        <details><summary>Trigger, timer and replay</summary><div id="lab-events"></div></details>
+      </div>
+      <details id="lab-handoff"><summary>Take this to your own coding agent</summary>
+        <p id="lab-prompt"></p><p>Follow <code>docs/workshop.md</code> for the optional three-VM exercise. Keep Git on the infrastructure VM until you need a separate host.</p><p>For optional Keycloak and credential guidance, read <code>docs/access.md</code>. Choose the next responsibility in <code>docs/growth.md</code>.</p>
+      </details>
+    </section>
+  </dialog>
 </body>
 </html>

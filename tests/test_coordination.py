@@ -71,7 +71,7 @@ class CoordinationTests(unittest.TestCase):
         return self.coord.start(plan["id"])
 
     def test_named_managers_are_configured_without_fake_registration_or_idle_spend(self):
-        self.assertEqual(len(MANAGERS), 10)
+        self.assertEqual(len(MANAGERS), 27)
         self.assertTrue(all(role == "manager." + alias for alias, role in MANAGERS.items()))
         view = self.coord.snapshot()
         self.assertTrue(all(row["addressable"] and not row["registered"] for row in view["aliases"]))

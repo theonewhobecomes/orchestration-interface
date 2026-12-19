@@ -28,7 +28,7 @@ class FleetTests(unittest.TestCase):
     def test_contract_integrity_folder_open_and_idle_presence(self):
         with patch("orchestration_interface.rollcall.CodexRPC") as rpc:
             board = self.ws.board()
-            self.assertEqual(len(board["agents"]), 47)
+            self.assertEqual(len(board["agents"]), len(self.ws.roster.roles) + len(self.ws.managers.roles))
             self.assertTrue(all(a["state"] == "offline" for a in board["agents"]))
             with self.assertRaises(ValueError):
                 self.ws.roster.open("../")
@@ -46,7 +46,7 @@ class FleetTests(unittest.TestCase):
         assembly = self.ws.assembly
         choice = assembly.choice("access", "Full send", 0)
         plan = assembly.review(choice["revision"])
-        self.assertEqual(plan["estimate"]["model_turns"], 34)
+        self.assertEqual(plan["estimate"]["model_turns"], len(self.ws.roster.roles) - 3)
         with patch.object(self.ws.usage, "refresh") as usage, patch.object(self.ws.rollcall, "start") as dispatch:
             self.assertFalse(usage.called or dispatch.called)
             self.assertFalse(list(self.project.iterdir()))
@@ -56,7 +56,7 @@ class FleetTests(unittest.TestCase):
             self.assertEqual(replica["status"], "ready")
             with urlopen(replica["url"] + "/api/fleet-board", timeout=4) as response:
                 child = json.load(response)
-            self.assertEqual(len(child["agents"]), 47)
+            self.assertEqual(len(child["agents"]), len(self.ws.roster.roles) + len(self.ws.managers.roles))
             self.assertTrue(all(a["state"] == "offline" for a in child["agents"]))
             self.assertEqual(self.ws.build(plan["id"]), result)
             usage.assert_called_once()
@@ -64,7 +64,7 @@ class FleetTests(unittest.TestCase):
             self.assertEqual(set(dispatch.call_args.args[2]), {"os_family", "cpu_architecture", "logical_cpus"})
             dirs = Path(result["result"]["candidate"]) / "agents"
             self.assertEqual(self.ws.roster.root, dirs)
-            self.assertEqual(len(list(dirs.glob("*/AGENTS.md"))), 37)
+            self.assertEqual(len(list(dirs.glob("*/AGENTS.md"))), len(self.ws.roster.roles))
             self.ws.replica.close()
             self.assertEqual(self.ws.replica.snapshot()["status"], "offline")
             role_file = dirs / "builder" / "AGENTS.md"

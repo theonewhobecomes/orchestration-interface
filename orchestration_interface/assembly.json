@@ -1013,6 +1013,1217 @@
         "Validated milestone-reference groups with proposed priorities"
       ],
       "independent_check_role_id": "reviewer"
+    },
+    {
+      "id": "onboarding.investigator",
+      "team_id": "onboarding",
+      "name": "Setup and adoption investigator",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Guide installation, provider connection, identity setup and first successful work. Assigned responsibility: investigator.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.onboarding"
+    },
+    {
+      "id": "onboarding.implementer",
+      "team_id": "onboarding",
+      "name": "Setup and adoption implementer",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Guide installation, provider connection, identity setup and first successful work. Assigned responsibility: implementer.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.onboarding"
+    },
+    {
+      "id": "onboarding.verifier",
+      "team_id": "onboarding",
+      "name": "Setup and adoption verifier",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Guide installation, provider connection, identity setup and first successful work. Assigned responsibility: verifier.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.onboarding"
+    },
+    {
+      "id": "frontend.investigator",
+      "team_id": "frontend",
+      "name": "Interface and accessibility investigator",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Build clear responsive interfaces and accessible user journeys. Assigned responsibility: investigator.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.frontend"
+    },
+    {
+      "id": "frontend.implementer",
+      "team_id": "frontend",
+      "name": "Interface and accessibility implementer",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Build clear responsive interfaces and accessible user journeys. Assigned responsibility: implementer.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.frontend"
+    },
+    {
+      "id": "frontend.verifier",
+      "team_id": "frontend",
+      "name": "Interface and accessibility verifier",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Build clear responsive interfaces and accessible user journeys. Assigned responsibility: verifier.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.frontend"
+    },
+    {
+      "id": "backend.investigator",
+      "team_id": "backend",
+      "name": "Services and APIs investigator",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Build service APIs, integrations and reliable application behavior. Assigned responsibility: investigator.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.backend"
+    },
+    {
+      "id": "backend.implementer",
+      "team_id": "backend",
+      "name": "Services and APIs implementer",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Build service APIs, integrations and reliable application behavior. Assigned responsibility: implementer.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.backend"
+    },
+    {
+      "id": "backend.verifier",
+      "team_id": "backend",
+      "name": "Services and APIs verifier",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Build service APIs, integrations and reliable application behavior. Assigned responsibility: verifier.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.backend"
+    },
+    {
+      "id": "data.investigator",
+      "team_id": "data",
+      "name": "Data and migrations investigator",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Design storage, schema migrations, integrity checks and recovery. Assigned responsibility: investigator.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.data"
+    },
+    {
+      "id": "data.implementer",
+      "team_id": "data",
+      "name": "Data and migrations implementer",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Design storage, schema migrations, integrity checks and recovery. Assigned responsibility: implementer.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.data"
+    },
+    {
+      "id": "data.verifier",
+      "team_id": "data",
+      "name": "Data and migrations verifier",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Design storage, schema migrations, integrity checks and recovery. Assigned responsibility: verifier.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.data"
+    },
+    {
+      "id": "inference.investigator",
+      "team_id": "inference",
+      "name": "Inference and providers investigator",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Connect model providers, evaluate models and manage usage constraints. Assigned responsibility: investigator.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.inference"
+    },
+    {
+      "id": "inference.implementer",
+      "team_id": "inference",
+      "name": "Inference and providers implementer",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Connect model providers, evaluate models and manage usage constraints. Assigned responsibility: implementer.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.inference"
+    },
+    {
+      "id": "inference.verifier",
+      "team_id": "inference",
+      "name": "Inference and providers verifier",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Connect model providers, evaluate models and manage usage constraints. Assigned responsibility: verifier.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.inference"
+    },
+    {
+      "id": "media.investigator",
+      "team_id": "media",
+      "name": "Images, audio and video investigator",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Integrate media generation and processing with verified outputs. Assigned responsibility: investigator.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.media"
+    },
+    {
+      "id": "media.implementer",
+      "team_id": "media",
+      "name": "Images, audio and video implementer",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Integrate media generation and processing with verified outputs. Assigned responsibility: implementer.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.media"
+    },
+    {
+      "id": "media.verifier",
+      "team_id": "media",
+      "name": "Images, audio and video verifier",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Integrate media generation and processing with verified outputs. Assigned responsibility: verifier.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.media"
+    },
+    {
+      "id": "network.investigator",
+      "team_id": "network",
+      "name": "Networks and devices investigator",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Observe authorized networks and integrate selected local devices. Assigned responsibility: investigator.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.network"
+    },
+    {
+      "id": "network.implementer",
+      "team_id": "network",
+      "name": "Networks and devices implementer",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Observe authorized networks and integrate selected local devices. Assigned responsibility: implementer.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.network"
+    },
+    {
+      "id": "network.verifier",
+      "team_id": "network",
+      "name": "Networks and devices verifier",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Observe authorized networks and integrate selected local devices. Assigned responsibility: verifier.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.network"
+    },
+    {
+      "id": "observability.investigator",
+      "team_id": "observability",
+      "name": "Monitoring and diagnostics investigator",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Collect scoped health evidence, alerts and actionable diagnostics. Assigned responsibility: investigator.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.observability"
+    },
+    {
+      "id": "observability.implementer",
+      "team_id": "observability",
+      "name": "Monitoring and diagnostics implementer",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Collect scoped health evidence, alerts and actionable diagnostics. Assigned responsibility: implementer.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.observability"
+    },
+    {
+      "id": "observability.verifier",
+      "team_id": "observability",
+      "name": "Monitoring and diagnostics verifier",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Collect scoped health evidence, alerts and actionable diagnostics. Assigned responsibility: verifier.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.observability"
+    },
+    {
+      "id": "security.investigator",
+      "team_id": "security",
+      "name": "Access and isolation investigator",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Review identities, scoped permissions, secrets and enforced isolation. Assigned responsibility: investigator.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.security"
+    },
+    {
+      "id": "security.implementer",
+      "team_id": "security",
+      "name": "Access and isolation implementer",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Review identities, scoped permissions, secrets and enforced isolation. Assigned responsibility: implementer.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.security"
+    },
+    {
+      "id": "security.verifier",
+      "team_id": "security",
+      "name": "Access and isolation verifier",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Review identities, scoped permissions, secrets and enforced isolation. Assigned responsibility: verifier.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.security"
+    },
+    {
+      "id": "environments.investigator",
+      "team_id": "environments",
+      "name": "Environment operations investigator",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Maintain rapid-dev, rapid-test, stage and live with revision evidence. Assigned responsibility: investigator.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.environments"
+    },
+    {
+      "id": "environments.implementer",
+      "team_id": "environments",
+      "name": "Environment operations implementer",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Maintain rapid-dev, rapid-test, stage and live with revision evidence. Assigned responsibility: implementer.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.environments"
+    },
+    {
+      "id": "environments.verifier",
+      "team_id": "environments",
+      "name": "Environment operations verifier",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Maintain rapid-dev, rapid-test, stage and live with revision evidence. Assigned responsibility: verifier.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.environments"
+    },
+    {
+      "id": "release.investigator",
+      "team_id": "release",
+      "name": "Release and recovery investigator",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Qualify exact revisions, stage releases and verify rollback paths. Assigned responsibility: investigator.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.release"
+    },
+    {
+      "id": "release.implementer",
+      "team_id": "release",
+      "name": "Release and recovery implementer",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Qualify exact revisions, stage releases and verify rollback paths. Assigned responsibility: implementer.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.release"
+    },
+    {
+      "id": "release.verifier",
+      "team_id": "release",
+      "name": "Release and recovery verifier",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Qualify exact revisions, stage releases and verify rollback paths. Assigned responsibility: verifier.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.release"
+    },
+    {
+      "id": "research.investigator",
+      "team_id": "research",
+      "name": "Research and discovery investigator",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Resolve unknowns from attributable sources and evaluate alternatives. Assigned responsibility: investigator.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.research"
+    },
+    {
+      "id": "research.implementer",
+      "team_id": "research",
+      "name": "Research and discovery implementer",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Resolve unknowns from attributable sources and evaluate alternatives. Assigned responsibility: implementer.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.research"
+    },
+    {
+      "id": "research.verifier",
+      "team_id": "research",
+      "name": "Research and discovery verifier",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Resolve unknowns from attributable sources and evaluate alternatives. Assigned responsibility: verifier.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.research"
+    },
+    {
+      "id": "integration.investigator",
+      "team_id": "integration",
+      "name": "Tools and integrations investigator",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Connect approved external tools and validate their operation. Assigned responsibility: investigator.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.integration"
+    },
+    {
+      "id": "integration.implementer",
+      "team_id": "integration",
+      "name": "Tools and integrations implementer",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Connect approved external tools and validate their operation. Assigned responsibility: implementer.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.integration"
+    },
+    {
+      "id": "integration.verifier",
+      "team_id": "integration",
+      "name": "Tools and integrations verifier",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Connect approved external tools and validate their operation. Assigned responsibility: verifier.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.integration"
+    },
+    {
+      "id": "quality.investigator",
+      "team_id": "quality",
+      "name": "Performance and quality investigator",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Measure performance, test reliability and challenge acceptance evidence. Assigned responsibility: investigator.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.quality"
+    },
+    {
+      "id": "quality.implementer",
+      "team_id": "quality",
+      "name": "Performance and quality implementer",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Measure performance, test reliability and challenge acceptance evidence. Assigned responsibility: implementer.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.quality"
+    },
+    {
+      "id": "quality.verifier",
+      "team_id": "quality",
+      "name": "Performance and quality verifier",
+      "runtime_role_id": null,
+      "state": "configured",
+      "purpose": "Measure performance, test reliability and challenge acceptance evidence. Assigned responsibility: verifier.",
+      "inputs": [
+        "Scoped objective, source evidence, acceptance checks and current environment."
+      ],
+      "allowed_capabilities": [
+        "propose_scoped_work"
+      ],
+      "limits": [
+        "Domain membership grants no tools. Execute only through an approved runner or the local installer agent.",
+        "Keep the original acceptance criteria and environment boundary. Specialists do not delegate."
+      ],
+      "outputs": [
+        "Evidence-linked findings, a concrete next action and an explicit blocker when needed."
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "escalation_to": "manager.quality"
+    },
+    {
+      "id": "knowledge.experience_curator",
+      "team_id": "knowledge",
+      "name": "Experience curator",
+      "runtime_role_id": null,
+      "state": "pilot",
+      "purpose": "Record immutable operational outcomes and propose source-linked lessons",
+      "inputs": [
+        "An approved operation contract and its current bounds",
+        "Source-linked workspace observations and retained receipts"
+      ],
+      "allowed_capabilities": [
+        "record_experience",
+        "propose_lesson"
+      ],
+      "limits": [
+        "Only the controller executes registered operations inside the current grant; this role text grants no new authority.",
+        "Evidence verification does not establish the truth of a freeform lesson; adoption remains an attributable owner decision."
+      ],
+      "outputs": [
+        "Typed operation results with source IDs, outcome, scope, version and evidence receipts"
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "allowed_executors": [
+        "controller",
+        "model"
+      ]
+    },
+    {
+      "id": "knowledge.evidence_examiner",
+      "team_id": "knowledge",
+      "name": "Evidence examiner",
+      "runtime_role_id": null,
+      "state": "pilot",
+      "purpose": "Re-resolve original receipts, qualification and archive seals before retained evidence is reused",
+      "inputs": [
+        "An approved operation contract and its current bounds",
+        "Source-linked workspace observations and retained receipts"
+      ],
+      "allowed_capabilities": [
+        "verify_knowledge_sources"
+      ],
+      "limits": [
+        "Only the controller executes registered operations inside the current grant; this role text grants no new authority.",
+        "Evidence verification does not establish the truth of a freeform lesson; adoption remains an attributable owner decision."
+      ],
+      "outputs": [
+        "Typed operation results with source IDs, outcome, scope, version and evidence receipts"
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "allowed_executors": [
+        "controller",
+        "model"
+      ]
+    },
+    {
+      "id": "knowledge.retrieval_steward",
+      "team_id": "knowledge",
+      "name": "Retrieval steward",
+      "runtime_role_id": null,
+      "state": "pilot",
+      "purpose": "Retrieve applicable adopted guidance with scope, provenance and counterexamples",
+      "inputs": [
+        "An approved operation contract and its current bounds",
+        "Source-linked workspace observations and retained receipts"
+      ],
+      "allowed_capabilities": [
+        "retrieve_adopted_lessons"
+      ],
+      "limits": [
+        "Only the controller executes registered operations inside the current grant; this role text grants no new authority.",
+        "Evidence verification does not establish the truth of a freeform lesson; adoption remains an attributable owner decision."
+      ],
+      "outputs": [
+        "Typed operation results with source IDs, outcome, scope, version and evidence receipts"
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "allowed_executors": [
+        "controller",
+        "model"
+      ]
+    },
+    {
+      "id": "workflows.runbook_author",
+      "team_id": "workflows",
+      "name": "Runbook author",
+      "runtime_role_id": null,
+      "state": "pilot",
+      "purpose": "Prepare bounded runbook definitions and proposed next work from observed conditions",
+      "inputs": [
+        "An approved operation contract and its current bounds",
+        "Source-linked workspace observations and retained receipts"
+      ],
+      "allowed_capabilities": [
+        "propose_runbook",
+        "propose_next_work"
+      ],
+      "limits": [
+        "Only the controller executes registered operations inside the current grant; this role text grants no new authority.",
+        "Evidence verification does not establish the truth of a freeform lesson; adoption remains an attributable owner decision."
+      ],
+      "outputs": [
+        "Typed operation results with source IDs, outcome, scope, version and evidence receipts"
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "allowed_executors": [
+        "controller",
+        "model"
+      ]
+    },
+    {
+      "id": "workflows.workflow_validator",
+      "team_id": "workflows",
+      "name": "Workflow validator",
+      "runtime_role_id": null,
+      "state": "pilot",
+      "purpose": "Validate dependency graphs, operation schemas, scope and immutable execution bindings",
+      "inputs": [
+        "An approved operation contract and its current bounds",
+        "Source-linked workspace observations and retained receipts"
+      ],
+      "allowed_capabilities": [
+        "validate_runbook"
+      ],
+      "limits": [
+        "Only the controller executes registered operations inside the current grant; this role text grants no new authority.",
+        "Evidence verification does not establish the truth of a freeform lesson; adoption remains an attributable owner decision."
+      ],
+      "outputs": [
+        "Typed operation results with source IDs, outcome, scope, version and evidence receipts"
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "allowed_executors": [
+        "controller",
+        "model"
+      ]
+    },
+    {
+      "id": "workflows.playbook_operator",
+      "team_id": "workflows",
+      "name": "Playbook operator",
+      "runtime_role_id": null,
+      "state": "pilot",
+      "purpose": "Execute approved controller operations in dependency order and retain step receipts",
+      "inputs": [
+        "An approved operation contract and its current bounds",
+        "Source-linked workspace observations and retained receipts"
+      ],
+      "allowed_capabilities": [
+        "execute_approved_runbook"
+      ],
+      "limits": [
+        "Only the controller executes registered operations inside the current grant; this role text grants no new authority.",
+        "Evidence verification does not establish the truth of a freeform lesson; adoption remains an attributable owner decision."
+      ],
+      "outputs": [
+        "Typed operation results with source IDs, outcome, scope, version and evidence receipts"
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "allowed_executors": [
+        "controller",
+        "model"
+      ]
+    },
+    {
+      "id": "reliability.health_observer",
+      "team_id": "reliability",
+      "name": "Health observer",
+      "runtime_role_id": null,
+      "state": "pilot",
+      "purpose": "Inspect actual environment revisions, health and drift without inferring unobserved capabilities",
+      "inputs": [
+        "An approved operation contract and its current bounds",
+        "Source-linked workspace observations and retained receipts"
+      ],
+      "allowed_capabilities": [
+        "inspect_environments"
+      ],
+      "limits": [
+        "Only the controller executes registered operations inside the current grant; this role text grants no new authority.",
+        "Evidence verification does not establish the truth of a freeform lesson; adoption remains an attributable owner decision."
+      ],
+      "outputs": [
+        "Typed operation results with source IDs, outcome, scope, version and evidence receipts"
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "allowed_executors": [
+        "controller",
+        "model"
+      ]
+    },
+    {
+      "id": "reliability.release_guard",
+      "team_id": "reliability",
+      "name": "Release guard",
+      "runtime_role_id": null,
+      "state": "pilot",
+      "purpose": "Compare accepted and current evidence before automatic promotion inside an approved scope",
+      "inputs": [
+        "An approved operation contract and its current bounds",
+        "Source-linked workspace observations and retained receipts"
+      ],
+      "allowed_capabilities": [
+        "compare_environment_baseline"
+      ],
+      "limits": [
+        "Only the controller executes registered operations inside the current grant; this role text grants no new authority.",
+        "Evidence verification does not establish the truth of a freeform lesson; adoption remains an attributable owner decision."
+      ],
+      "outputs": [
+        "Typed operation results with source IDs, outcome, scope, version and evidence receipts"
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "allowed_executors": [
+        "controller",
+        "model"
+      ]
+    },
+    {
+      "id": "reliability.recovery_verifier",
+      "team_id": "reliability",
+      "name": "Recovery verifier",
+      "runtime_role_id": null,
+      "state": "pilot",
+      "purpose": "Independently verify retained source integrity and recovery readback",
+      "inputs": [
+        "An approved operation contract and its current bounds",
+        "Source-linked workspace observations and retained receipts"
+      ],
+      "allowed_capabilities": [
+        "verify_archive_integrity"
+      ],
+      "limits": [
+        "Only the controller executes registered operations inside the current grant; this role text grants no new authority.",
+        "Evidence verification does not establish the truth of a freeform lesson; adoption remains an attributable owner decision."
+      ],
+      "outputs": [
+        "Typed operation results with source IDs, outcome, scope, version and evidence receipts"
+      ],
+      "independent_check_role_id": "verification.adversarial_reviewer",
+      "allowed_executors": [
+        "controller",
+        "model"
+      ]
     }
   ],
   "specialty_contracts": [

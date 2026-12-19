@@ -39,7 +39,7 @@
     wide.addEventListener('change', layout);
     if (/^#environments(?:\/(?:rapid-dev|rapid-test|stage|live))?$/.test(location.hash)) openEnvironments();
     else if (location.hash === '#calendar') openCalendar();
-    else if (data.first_visit) $('#assembly-open').click();
+    // First visit uses the inline guided-setup invitation; the conversation stays visible.
   }).catch(error => notice(error.message, true));
   const calendar = $('#calendar-dialog');
   let month = monthKey(new Date()), calendarData = null, selectedDate = null, calendarRequest = 0;
@@ -229,9 +229,10 @@
   };
 
   const environments = $('#environments-dialog');
+  const isolatedPreview = document.querySelector('meta[name="oi-preview"]')?.content === 'true';
   const laneNames = ['rapid-dev', 'rapid-test', 'stage', 'live'];
   let environmentBoard = null, environmentBusy = false, environmentTimer = null, environmentRequest = 0;
-  let chosenBranch = null, pendingPreview = null, previewLane = null, liveApproval = null, laneApproval = null, environmentError = '';
+  let chosenBranch = null, pendingPreview = null, previewLane = null, liveApproval = null, laneApproval = null, environmentError = '', pipelineUnavailable = false;
   function environmentLane(name) { return environmentBoard?.lanes?.find(lane => lane.name === name); }
   function previewUrl(lane) {
     if (!lane || lane.healthy !== true || !['running', 'ready'].includes(lane.status) || typeof lane.url !== 'string' || !Number.isInteger(lane.port) || lane.port < 1 || lane.port > 65535) return null;
@@ -253,9 +254,21 @@
     if (!url || !environments.open) return false;
     previewLane = name;
     history.replaceState(null, '', location.pathname + location.search + '#environments/' + name);
-    $('#environment-preview-title').textContent = `Preview · ${name} · ${String(lane.sha || '').slice(0, 8)}`;
-    $('#environment-frame').title = `Isolated ${name} preview`;
-    if ($('#environment-frame').getAttribute('src') !== url) $('#environment-frame').src = url;
+    $('#environment-preview-title').textContent = `${name === 'live' ? 'Live interface' : 'Preview · ' + name} · ${String(lane.sha || '').slice(0, 8)}`;
+    const frame = $('#environment-frame'); frame.removeAttribute('src'); frame.hidden = true;
+    let description = $('#environment-preview-description');
+    if (!description) { description = node('div'); description.id = 'environment-preview-description'; frame.before(description); }
+    description.replaceChildren();
+    if (name === 'live') {
+      description.append(node('p', 'Live is the interface you are using. Refresh this page to load its latest accepted release. Your conversation stays in this workspace.'));
+      const refresh = node('button', 'Refresh live', 'quiet');
+      refresh.type = 'button'; refresh.onclick = () => location.reload(); description.append(refresh);
+    } else {
+      description.append(node('p', 'This isolated preview has its own state. Model calls and environment management are disabled.'));
+      const link = node('a', `Open ${name} preview in a new tab`);
+      link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; description.append(link);
+    }
+    $('#environment-preview').dataset.previewSha = lane.sha;
     $('#environment-preview').hidden = false;
     environments.classList.add('has-preview'); renderRunningEnvironments();
     $('#environment-preview-title').focus({preventScroll: true});
@@ -263,32 +276,87 @@
     return true;
   }
   function renderRunningEnvironments() {
-    const lanes = laneNames.map(environmentLane).filter(lane => previewUrl(lane));
-    document.body.classList.toggle('has-running-environments', lanes.length > 0 && window.self === window.top);
+    if (isolatedPreview) {
+      $('#running-environments').hidden = $('#environment-switcher').hidden = true;
+      document.body.classList.remove('has-running-environments'); return;
+    }
+    const pipeline = environmentBoard?.pipeline;
+    const configured = pipeline?.configured ?? Boolean(environmentBoard?.configured || environmentBoard?.source || environmentBoard?.lanes?.some(lane => lane.sha));
+    const lanes = laneNames.map(name => pipeline?.lanes?.find(lane => lane.name === name) || (() => {
+      const row = environmentLane(name) || {};
+      return {name, current_sha: row.sha, status: row.status || 'unknown',
+        health: row.healthy === true && ['running', 'ready'].includes(row.status) ? 'healthy' : ['stopped', 'offline', 'deleted'].includes(row.status) ? 'stopped' : row.status === 'failed' ? 'failed' : row.status === 'unhealthy' || row.status === 'running' && row.healthy === false ? 'unhealthy' : 'unknown', last_attempt: row.last_attempt};
+    })());
+    document.body.classList.toggle('has-running-environments', configured && window.self === window.top);
+    const loaded = document.querySelector('meta[name="oi-revision"]')?.content || 'bootstrap';
+    const accepted = pipeline?.live?.accepted_sha;
+    const short = sha => sha ? (/^[a-f0-9]{40,64}$/.test(String(sha)) ? String(sha).slice(0, 8) : String(sha)) : 'not recorded';
     for (const id of ['running-environments', 'environment-switcher']) {
       const nav = $('#' + id);
-      nav.hidden = !lanes.length || (id === 'running-environments' && window.self !== window.top);
-      const signature = JSON.stringify(lanes.map(lane => [lane.name, lane.sha, previewLane === lane.name]));
+      nav.hidden = !configured || (id === 'running-environments' && window.self !== window.top);
+      nav.setAttribute('aria-label', 'Environment delivery pipeline');
+      nav.dataset.observation = pipelineUnavailable ? 'unavailable' : 'observed';
+      const signature = JSON.stringify([lanes, pipeline?.edges, pipeline?.intent, pipeline?.desired_pending, pipeline?.source_status, accepted, loaded, previewLane, pipelineUnavailable]);
       if (nav.dataset.signature === signature) continue;
       nav.dataset.signature = signature;
-      const label = node('span', 'Running', 'running-label');
-      nav.replaceChildren(label, ...lanes.map(lane => {
-        const button = node('button', lane.name, 'quiet'); button.type = 'button';
+      const focused = nav.contains(document.activeElement) ? document.activeElement?.dataset.pipelineFocus : null;
+      const heading = node('div', undefined, 'pipeline-heading');
+      heading.append(node('span', 'Delivery pipeline', 'running-label'), node('span', `Loaded ${short(loaded)} · accepted Live ${short(accepted)}`, 'pipeline-release'));
+      if (pipeline?.intent === 'proposed') heading.append(node('span', 'Proposal · awaiting approval', 'pipeline-intent'));
+      else if (pipeline?.desired_pending) heading.append(node('span', pipeline.intent === 'held' ? 'Approved change held · no candidate yet' : 'Approved change · candidate pending', 'pipeline-intent'));
+      const flow = node('div', undefined, 'pipeline-flow');
+      for (const [index, lane] of lanes.entries()) {
+        const health = pipelineUnavailable ? 'unknown' : lane.health;
+        const button = node('button', undefined, 'quiet pipeline-lane'); button.type = 'button';
         button.dataset.environment = lane.name;
-        button.setAttribute('aria-label', `Open running ${lane.name}`);
+        button.dataset.health = health; button.dataset.pipelineFocus = 'lane-' + lane.name;
+        button.setAttribute('aria-label', `${lane.name}, health ${health}, current revision ${lane.current_sha || 'not recorded'}${lane.desired_sha && lane.desired_sha !== lane.current_sha ? ', desired revision ' + lane.desired_sha : ''}. Open ${previewUrl(environmentLane(lane.name)) && !pipelineUnavailable ? 'preview' : 'environment details'}.`);
         button.setAttribute('aria-pressed', String(previewLane === lane.name));
-        button.onclick = async () => {
-          try { history.replaceState(null, '', location.pathname + location.search + '#environments/' + lane.name); await openEnvironments(); if (!showEnvironmentPreview(lane.name)) throw new Error('This environment no longer has a verified running preview.'); }
-          catch (error) { $('#environments-error').textContent = error.message; }
-        };
-        return button;
-      }));
+        const title = node('span', lane.name, 'pipeline-lane-name');
+        const state = node('span', health === 'healthy' ? 'healthy' : health === 'unknown' && lane.status !== 'unknown' ? lane.status + ' · unknown health' : health, 'pipeline-health');
+        state.prepend(node('span', undefined, 'pipeline-indicator'));
+        const revision = node('code', short(lane.current_sha), 'pipeline-revision'); revision.title = lane.current_sha || 'No current revision recorded';
+        button.append(title, state, revision);
+        if (lane.desired_sha && lane.desired_sha !== lane.current_sha) button.append(node('small', 'next ' + short(lane.desired_sha), 'pipeline-desired'));
+        if (lane.last_attempt?.passed === false) button.append(node('small', `failed ${short(lane.last_attempt.sha)}`, 'pipeline-attempt'));
+        button.onclick = () => openPipelineLane(lane.name, !pipelineUnavailable);
+        flow.append(button);
+        if (index < lanes.length - 1) {
+          const edge = pipeline?.edges?.find(item => item.from === lane.name && item.to === lanes[index + 1].name);
+          const state = pipelineUnavailable ? 'unknown' : edge?.state || 'unknown';
+          const reason = pipelineUnavailable ? `Current observation is unavailable. Last recorded gate: ${edge?.state || 'unknown'}.` : edge?.reason || 'No gate evidence supplied.';
+          const gate = node('button', undefined, 'quiet pipeline-gate'); gate.type = 'button';
+          gate.dataset.gate = state; gate.dataset.pipelineFocus = 'gate-' + lane.name;
+          gate.setAttribute('aria-label', `${edge?.label || 'Gate to ' + lanes[index + 1].name}: ${state}. Revision ${edge?.sha || 'not recorded'}. ${reason} Open environment details.`);
+          gate.title = `${edge?.label || 'Gate'} · ${state} · ${reason}`;
+          const arrow = node('span', '→'); arrow.setAttribute('aria-hidden', 'true');
+          gate.append(arrow, node('small', state));
+          gate.onclick = () => openPipelineLane(lanes[index + 1].name, false); flow.append(gate);
+        }
+      }
+      nav.replaceChildren(heading, flow);
+      if (pipelineUnavailable) nav.append(node('p', 'Environment observation unavailable · showing last recorded revisions. Refresh details to check current health.', 'pipeline-unavailable'));
+      else if (pipeline?.source_status === 'error') nav.append(node('p', 'Source verification failed · inspect environment details.', 'pipeline-unavailable'));
+      else if (accepted && loaded !== accepted) nav.append(node('p', 'A different Live revision is accepted. Refresh live to load it; your conversation stays here.', 'pipeline-release-pending'));
+      if (focused) Array.from(nav.querySelectorAll('[data-pipeline-focus]')).find(button => button.dataset.pipelineFocus === focused)?.focus({preventScroll: true});
     }
   }
+  async function openPipelineLane(name, allowPreview = true) {
+    try {
+      history.replaceState(null, '', location.pathname + location.search + '#environments');
+      await openEnvironments();
+      if (allowPreview && previewUrl(environmentLane(name)) && showEnvironmentPreview(name)) return;
+      closeEnvironmentPreview();
+      history.replaceState(null, '', location.pathname + location.search + '#environments/' + name);
+      const row = Array.from($('#environment-lanes').children).find(item => item.dataset.lane === name);
+      row?.focus({preventScroll: true}); row?.scrollIntoView({block: 'nearest'});
+    } catch (error) { $('#environments-error').textContent = error.message; }
+  }
   async function pollRunningEnvironments() {
+    if (isolatedPreview) return;
     if (!environments.open && !environmentBusy) {
-      try { const board = await api('/api/environments'); if (Array.isArray(board?.lanes)) { environmentBoard = board; renderRunningEnvironments(); } }
-      catch (_) { $('#running-environments').hidden = true; }
+      try { const board = await api('/api/environments'); if (!Array.isArray(board?.lanes)) throw new Error('Environment observation is unavailable.'); environmentBoard = board; pipelineUnavailable = false; renderRunningEnvironments(); }
+      catch (_) { pipelineUnavailable = true; renderRunningEnvironments(); }
     }
     setTimeout(pollRunningEnvironments, 3500);
   }
@@ -302,6 +370,7 @@
   function renderEnvironmentBoard(board) {
     if (!Array.isArray(board?.lanes)) throw new Error('Environment status is unavailable.');
     environmentBoard = board;
+    pipelineUnavailable = false;
     renderRunningEnvironments();
     const branches = [...new Set([board.default_branch, ...(board.branches || [])].filter(value => typeof value === 'string' && value))];
     if (!chosenBranch || !branches.includes(chosenBranch)) chosenBranch = board.default_branch || branches[0] || null;
@@ -314,6 +383,7 @@
     $('#environment-lanes').replaceChildren(...laneNames.map(name => {
       const lane = environmentLane(name) || {name, status: 'unreported'}, stopped = ['stopped', 'offline'].includes(lane.status);
       const row = node('section', undefined, 'environment-lane'); row.dataset.lane = name;
+      row.tabIndex = -1;
       const head = node('div', undefined, 'environment-lane-head');
       head.append(node('strong', name), node('span', (lane.status || 'unreported') + (lane.status === 'running' && lane.healthy === false ? ' · unhealthy' : ''), 'environment-state'));
       const meta = node('p', undefined, 'environment-meta'), sha = node('code', lane.sha ? String(lane.sha).slice(0, 8) : '—');
@@ -327,7 +397,7 @@
       else if (name === 'rapid-test') actions.append(environmentActionButton('Test', name, 'test', () => environmentMutation('/api/environments/test', {sha: environmentLane('rapid-dev')?.sha}), !environmentLane('rapid-dev')?.sha));
       else if (name === 'stage') actions.append(environmentActionButton('Publish', name, 'promote', () => environmentMutation('/api/environments/promote', {lane: name, sha: environmentBoard.qualification_sha}), !board.qualification_sha));
       else { const stage = environmentLane('stage'); actions.append(environmentActionButton('Publish', name, 'promote', reviewLivePromotion, !stage?.sha || stage.status !== 'running' || stage.healthy !== true)); }
-      actions.append(environmentActionButton('Stop', name, 'stop', () => environmentMutation('/api/environments/stop', {lane: name}), !lane.url && !['ready', 'running', 'starting', 'testing', 'promoting', 'unhealthy', 'uncertain'].includes(lane.status)), environmentActionButton('Preview', name, 'preview', () => showEnvironmentPreview(name), !previewUrl(lane)));
+      actions.append(environmentActionButton('Stop', name, 'stop', () => environmentMutation('/api/environments/stop', {lane: name}), !lane.url && !['ready', 'running', 'starting', 'testing', 'promoting', 'unhealthy', 'uncertain'].includes(lane.status)), environmentActionButton(name === 'live' ? 'Current interface' : 'Preview', name, 'preview', () => showEnvironmentPreview(name), !previewUrl(lane)));
       row.append(head, meta, actions);
       actions.append(environmentActionButton('Restore', name, 'restore', () => reviewLaneAction('restore', name), !lane.restore_available || !lane.restore_checkpoint_id || !Number.isInteger(lane.action_version)), environmentActionButton('Delete', name, 'delete', () => reviewLaneAction('delete', name), !lane.sha || lane.deleted === true || !Number.isInteger(lane.action_version)));
       if (lane.error) row.append(node('p', readable(lane.error), 'form-error'));
@@ -347,7 +417,7 @@
     $('#environment-action-confirm').disabled = environmentBusy || !laneApproval || (laneApproval.action === 'delete' && $('#environment-delete-confirmation').value !== laneApproval.lane);
     $('#environment-action-cancel').disabled = environmentBusy;
     if (previewLane && !previewUrl(environmentLane(previewLane))) closeEnvironmentPreview();
-    else if (previewLane && $('#environment-frame').getAttribute('src') !== previewUrl(environmentLane(previewLane))) showEnvironmentPreview(previewLane);
+    else if (previewLane && $('#environment-preview').dataset.previewSha !== environmentLane(previewLane)?.sha) showEnvironmentPreview(previewLane);
     if (pendingPreview) {
       const lane = environmentLane(pendingPreview);
       if (lane?.error || board.last_error) pendingPreview = null;
@@ -368,10 +438,11 @@
       if (request !== environmentRequest || !environments.open) return;
       renderEnvironmentBoard(board);
     } catch (error) {
-      if (request === environmentRequest) { $('#environments-status').textContent = 'Environment status unavailable on this instance.'; $('#environments-error').textContent = error.message; }
+      if (request === environmentRequest) { pipelineUnavailable = true; renderRunningEnvironments(); $('#environments-status').textContent = 'Environment status unavailable on this instance.'; $('#environments-error').textContent = error.message; }
     } finally { scheduleEnvironmentRefresh(); }
   }
   async function openEnvironments(load = true) {
+    if (isolatedPreview) return;
     if (!environments.open) {
       chosenBranch = null; liveApproval = null; environmentError = '';
       laneApproval = null; $('#environment-action-review').hidden = true;
@@ -382,7 +453,10 @@
     if (load) {
       await loadEnvironments();
       const selected = location.hash.match(/^#environments\/(rapid-dev|rapid-test|stage|live)$/)?.[1];
-      if (selected && !showEnvironmentPreview(selected)) $('#environments-error').textContent = 'This environment has no verified running preview.';
+      if (selected && !showEnvironmentPreview(selected)) {
+        const row = Array.from($('#environment-lanes').children).find(item => item.dataset.lane === selected);
+        row?.focus({preventScroll: true}); row?.scrollIntoView({block: 'nearest'});
+      }
     }
   }
   async function environmentMutation(path, payload, autoPreview = null) {

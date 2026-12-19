@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
+from . import manifest
 from .contracts import validate_contract
 
 TERMINAL_RUNS = frozenset({
@@ -75,6 +76,7 @@ class Ledger:
             if current and current[0] != "1":
                 raise ValueError("Unsupported ledger schema; migration required")
             db.execute("INSERT OR IGNORE INTO metadata VALUES ('schema_version','1')")
+            manifest.initialize(db)
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
@@ -88,9 +90,11 @@ class Ledger:
             db.close()
 
     @staticmethod
-    def _event(db: sqlite3.Connection, kind: str, subject: str, payload: Any) -> None:
-        db.execute("INSERT INTO events(created,kind,subject,payload) VALUES (?,?,?,?)",
-                   (time.time(), kind, subject, json.dumps(payload, sort_keys=True)))
+    def _event(db: sqlite3.Connection, kind: str, subject: str, payload: Any) -> int:
+        cursor = db.execute("INSERT INTO events(created,kind,subject,payload) VALUES (?,?,?,?)",
+                            (time.time(), kind, subject, json.dumps(payload, sort_keys=True)))
+        manifest.index_event(db, cursor.lastrowid, kind, subject, payload)
+        return cursor.lastrowid
 
     def record(self, kind: str, subject: str, payload: Any) -> None:
         """Append an observation; an observation is not acceptance evidence."""
@@ -269,6 +273,20 @@ class Ledger:
             db.execute("INSERT INTO lessons(run_id,created,text) VALUES (?,?,?)",
                        (run_id, time.time(), text.strip()))
             self._event(db, "lesson.filed", run_id, {"status": "candidate"})
+
+    def save_mission_lesson(self, mission_id: str, text: str) -> None:
+        """Archive a lesson against an approved mission, independently of legacy runs."""
+        if not isinstance(text, str) or not text.strip() or len(text) > 12000:
+            raise ValueError("Lesson must contain 1–12000 characters")
+        with self.connect() as db:
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE name='missions'").fetchone():
+                raise ValueError("Mission not found")
+            row = db.execute("SELECT data FROM missions WHERE id=?", (mission_id,)).fetchone()
+            if not row or not json.loads(row[0]).get("approved"):
+                raise ValueError("Only an approved mission can file a source-linked lesson")
+            db.execute("INSERT INTO lessons(run_id,created,text) VALUES (?,?,?)",
+                       (mission_id, time.time(), text.strip()))
+            self._event(db, "lesson.filed", mission_id, {"status": "candidate", "source_kind": "mission"})
 
     def recover_runs(self) -> None:
         """Mark interrupted work uncertain on exclusive controller startup; never replay."""

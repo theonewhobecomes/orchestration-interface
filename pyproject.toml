@@ -4,11 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "orchestration-interface"
-version = "0.2.0.dev0"
-description = "A small, local-first conversation and work ledger for Codex fleets."
+version = "0.5.0.dev3"
+description = "A local-first, provider-adaptive conversation, workflow and deployment ledger."
 requires-python = ">=3.11"
 license = "MIT"
 dependencies = []
+
+[project.urls]
+Homepage = "https://theonewhobecomes.com/"
+Repository = "https://github.com/theonewhobecomes/orchestration-interface"
+Release = "https://github.com/theonewhobecomes/orchestration-interface/releases/tag/v0.5.0.dev3"
 
 [project.scripts]
 oi = "orchestration_interface.cli:main"
@@ -19,11 +24,12 @@ oi-deploy = "orchestration_interface.deploy:main"
 include = ["orchestration_interface"]
 
 [tool.setuptools.package-data]
-orchestration_interface = ["fleet.json", "assembly.json", "preferences.json", "static/*"]
+orchestration_interface = ["fleet.json", "assembly.json", "workflows.json", "preferences.json", "static/*", "restore.sql"]
 
 [tool.setuptools.data-files]
 "share/orchestration-interface/blueprint" = [
     "LICENSE",
+    "INSTALL.md",
     "AGENTS.md",
     "README.md",
     "pyproject.toml",
@@ -31,7 +37,13 @@ orchestration_interface = ["fleet.json", "assembly.json", "preferences.json", "s
     ".gitlab-ci.yml",
 ]
 "share/orchestration-interface/blueprint/docs" = [
+    "docs/manifest.md", "docs/routines.md", "docs/delegation.md",
+    "docs/concurrency_operations.md",
+    "docs/workshop.md", "docs/access.md", "docs/growth.md", "docs/memory_lab.md",
     "docs/architecture.md",
+    "docs/operating_platform.md",
+    "docs/onboarding.md",
+    "docs/first_mission.md",
     "docs/assembly.md",
     "docs/project_delivery.md",
     "docs/chatgpt_project.md",
@@ -39,7 +51,32 @@ orchestration_interface = ["fleet.json", "assembly.json", "preferences.json", "s
     "docs/release.md",
 ]
 "share/orchestration-interface/blueprint/tests" = [
+    "tests/test_manifest.py", "tests/test_routines.py", "tests/test_delegation.py",
+    "tests/test_watch.py", "tests/manifest_browser_check.cjs", "tests/routine_review_browser_check.cjs",
+    "tests/test_memory_lab.py", "tests/test_workshop.py", "tests/workshop_browser_check.cjs",
+    "tests/test_capacity.py", "tests/test_provider_capacity.py", "tests/test_dispatch_integration.py",
+    "tests/test_pipeline.py", "tests/test_performance_ui.py",
+    "tests/test_capacity_probe.py",
+    "tests/test_activity.py", "tests/test_activity_ui.py", "tests/test_knowledge.py", "tests/test_runbooks.py",
+    "tests/test_operating_api.py", "tests/test_operating_memory.py", "tests/test_operating_ui.py",
+    "tests/test_provider_workers.py",
+    "tests/test_assessment.py",
+    "tests/test_browser_checks.py",
+    "tests/test_live_frontend.py",
+    "tests/test_mission_delivery.py",
+    "tests/test_missions_ui.py",
+    "tests/test_missions.py",
+    "tests/test_mission_memory.py",
+    "tests/test_qualify_installation.py",
+    "tests/test_contract_review.py",
+    "tests/test_provenance.py",
+    "tests/test_on_screen_qualification.py",
+    "tests/test_mission_repairs.py",
+    "tests/test_director_proposals.py",
     "tests/test_sprint.py",
+    "tests/test_onboarding.py",
+    "tests/test_providers.py",
+    "tests/onboarding_browser_check.cjs",
     "tests/test_desktop.py",
     "tests/test_desktop_session.py",
     "tests/test_coordination.py",
@@ -68,4 +105,6 @@ orchestration_interface = ["fleet.json", "assembly.json", "preferences.json", "s
 "share/orchestration-interface/blueprint/tools" = [
     "tools/README.md",
     "tools/concurrency_probe.py",
+    "tools/qualify_installation.py",
+    "tools/on_screen_qualification.py",
 ]

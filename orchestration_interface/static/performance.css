@@ -1,0 +1,36 @@
+#performance-dialog { width: min(940px, calc(100vw - 2rem)); max-height: 90dvh; overflow: auto; }
+#performance-dialog h3 { font-size: .94rem; margin: 1.1rem 0 .5rem; }
+#performance-dialog h4 { margin: 0 0 .4rem; font-size: .86rem; overflow-wrap: anywhere; }
+#performance-dialog p { font-size: .81rem; line-height: 1.5; overflow-wrap: anywhere; }
+#performance-capacity { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.performance-capacity-card, .performance-route, .performance-request { border: 1px solid var(--line); border-radius: 9px; padding: .85rem; min-width: 0; }
+.performance-capacity-card h3 { margin-top: 0 !important; }
+.performance-occupancy { color: var(--accent); font-weight: 600; }
+.performance-note { color: var(--muted); }
+.performance-attention, #performance-error { color: var(--amber); }
+.performance-route, .performance-request { margin: .6rem 0; }
+.performance-request strong { display: block; font-size: .82rem; overflow-wrap: anywhere; }
+.performance-metrics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: .35rem .7rem; margin: .7rem 0 0; font-size: .76rem; }
+.performance-metrics dt { color: var(--muted); }
+.performance-metrics dd { margin: 0; overflow-wrap: anywhere; }
+#performance-dialog details { font-size: .79rem; }
+#performance-policy { margin: 1.1rem 0; }
+#performance-policy-data { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; max-height: 260px; overflow: auto; font-size: .73rem; }
+#performance-dialog[data-stale="true"] #performance-summary { color: var(--amber); }
+.performance-management { margin-top: .8rem; }
+.performance-management label { display: block; margin: .7rem 0; font-size: .8rem; }
+.performance-capacity-form { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem; }
+.performance-capacity-form label { flex: 1 1 180px; min-width: 0; }
+.performance-capacity-form input { margin-top: .3rem; }
+.performance-management button { font-size: .8rem; }
+.performance-capacity-review { border-left: 2px solid var(--accent); padding-left: .75rem; margin-top: .7rem; }
+.performance-management .performance-confirm { display: flex; align-items: flex-start; gap: .6rem; }
+.performance-confirm input { width: auto; min-height: auto; margin-top: .3rem; }
+#performance-action-status { color: var(--accent); }
+#performance-action-status[data-state="error"] { color: var(--error); }
+#performance-action-status[data-state="pending"] { color: var(--muted); }
+@media (max-width: 600px) {
+  #performance-dialog { width: calc(100vw - 1rem); padding: .85rem; }
+  #performance-capacity { grid-template-columns: minmax(0, 1fr); }
+  .performance-metrics { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}

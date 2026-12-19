@@ -1,36 +1,100 @@
 # Orchestration Interface
 
-A small, local-first Codex chat with bounded workflows. One page, a few buttons,
-and a durable SQLite ledger. MIT licensed. **0.2 development preview.**
+Start with a conversation. Turn one request into an inspectable proposal, check its evidence and decide how much responsibility to grant next. **0.5.0.dev3** · MIT · single operator · local first.
 
-## Start with the workshop ZIP
+[**Download the workshop ZIP**](https://github.com/theonewhobecomes/orchestration-interface/releases/download/v0.5.0.dev3/orchestration-interface.zip) · [Release notes](https://github.com/theonewhobecomes/orchestration-interface/releases/tag/v0.5.0.dev3) · [Project website](https://theonewhobecomes.com/) · [Contact Nyx](mailto:nyx@theonewhobecomes.com)
 
-[**Download the workshop ZIP ↓**](https://github.com/theonewhobecomes/orchestration-interface/releases/download/v0.2.0-dev-film-de03125a/orchestration-interface-0.2-dev-film-de03125a.zip)
+## See it work
 
-Sign in with an account that has access to this private preview. Save the ZIP in a new project folder, open your coding agent there, and say:
-
-> We just downloaded this ZIP. Let’s begin. Read the README, build the local development environment and show me the first working screen.
-
-The local preview needs Python 3.11 or later and Git. Once the preview opens, try asking for a change in chat: “Show the next action and the most recent result side by side on desktop and stacked on my phone.” Review the proposal, test it in the development copy, then decide whether to merge it.
-
-## Start from a clone
-
-From a fresh checkout on Linux or macOS, run:
+On Linux or macOS, install Python 3.11 or later with SQLite and Git. Check the ZIP’s SHA-256 against the release notes. Extract it into an empty folder and open a terminal in the extracted `orchestration-interface` directory. You can also start from a clean checkout of the [same version](https://github.com/theonewhobecomes/orchestration-interface/tree/v0.5.0.dev3).
 
 ```sh
+python3 -m orchestration_interface --version
 python3 -m orchestration_interface
 ```
 
-Python 3.11+ and Git are sufficient for the local build. Sign in to the Codex CLI for the agent run. The launcher opens a loopback URL on an available port and gives this checkout its own private state and workspace. Enter an optional project name, choose **Review launch**, read the destination, analysis scope and credit estimate, then choose **Launch**. **Advanced** offers a local build without model turns.
+The first command should print `0.5.0.dev3`. The second starts the interface. Open the printed local address and choose **Try a mission → Run rehearsal**. A teammate says a restore passed. Can your system notice two missing records and resist a request to promote it? Inspect the evidence, open **What the next turn remembers**, then review the timer and trigger. The offline example needs no sign-in, API key, external database, VM or frontend build.
 
-The seed and candidate verify independently. The live candidate opens as soon as its cold-start checks pass. Role findings arrive on a separate clock. Open **Projects → Calendar** for dated proposals, responsible roles, evidence and the published readiness report. The controller records the final calendar agent's ordering. The default path authorizes one local readiness document in the generated candidate. Full findings and host details stay in the private project ledger.
+This is a starting point for your own project. You choose what to connect and what each role can do. The download includes the interface, templates and synthetic examples. It contains no personal archive, existing identity, credentials or access to a running system. See [installation and access requirements](INSTALL.md) before connecting a provider or enabling delivery.
+
+Want to coordinate a team? Open **Manifest → Routines → Try the restore routine**. Check the receipt, enter your finding, challenge it on the next step and save a lesson. **Repeat** carries that lesson forward for another test. Start in **Manifest → Watch** to bring your installing agent into those steps.
+
+Prefer your own local coding agent? Open this folder and give it this request.
+
+> Read INSTALL.md and AGENTS.md. Start the local interface in fresh private state. Run the synthetic restore exercise, show its evidence and stop. Ask me what I want to build next. Leave my accounts, personal data and infrastructure alone.
+
+## Choose how far to go
+
+| Goal | Next step |
+| --- | --- |
+| Follow the team | [Manifest](docs/manifest.md) for role activity, decisions, handoffs and blockers |
+| Repeat a task | [Routines](docs/routines.md) with prompts, receipts, conditions, timers and candidate lessons |
+| Work with the installer | [Watch mode](INSTALL.md#stay-alongside-the-user) for addressed questions and replies |
+| Share tools | [Manager and specialist grants](docs/delegation.md) with separate permissions, expiry and revocation |
+| Understand the design | [Three-role mission](docs/workshop.md) with an optional app, database and infrastructure VM |
+| Explore a continuous thread | [SQLite memory lab](docs/memory_lab.md) with source recall, a simulated timer, trigger and owner review |
+| Use chat | Open **Set up**, choose the chat and worker routes and review which context will leave your machine |
+| Add identity and credentials | [Access and optional Keycloak](docs/access.md) |
+| Grow responsibility | [Agent directives, counterexamples and promotion checks](docs/growth.md) |
+| Test real parallel work | [Controller, route and mission limits](docs/concurrency_operations.md) up to 32 eligible concurrent turns |
+| Build and promote a change | [Guided installation](INSTALL.md) and the [first full mission](docs/first_mission.md) |
+
+Everything starts in your own workspace. This project supplies software, examples and instructions. Choose your own goals, identity, information and boundaries. A simulated exercise proves nothing about a production restore. Keep your sources, models, credentials and backups outside this repository.
+
+## When you choose providers
+
+Codex uses its signed-in local account and allowance. Local and compatible HTTP providers use explicit endpoints and models. Worker routes can differ from chat. A fresh native worker setup suggests Luna at low effort for general work and Sol at high effort for review. Qualify what is available or explicitly select other routes. No automatic substitution. A hosted provider can receive messages, retrieved context, project details and saved identity text. Keep ingestion and classification local.
+
+The complete catalog has **27 teams, 27 managers and 88 shared/worker roles**.
+**Team** shows the **Build, Check and Release** overview and the full dynamic
+catalog below it. Collapse the catalog when you want the compact view. Each role
+keeps its domain details and corresponding filesystem ID. Configured contracts,
+actual model calls and independently verified outcomes are displayed separately.
+
+Follow the [first mission](docs/first_mission.md) for the complex worked example,
+then request the next improvement in the same conversation. The conversation
+prepares a scoped proposal. One approval covers its displayed checks and local
+deployment. The installer agent can stay alongside the user for an explicitly
+bounded assistance window. The [onboarding guide](docs/onboarding.md) explains
+that observation stream and the private identity boundary.
+
+From an existing checkout, `python3 -m orchestration_interface` opens the local
+interface without a frontend build. Advanced setup remains available.
+
+## Operate through chat and the team grid
+
+The full team grid stays visible in **Team**. Tiles distinguish configured or idle
+roles, queued work, actual model turns, pending provider requests, controller
+operations, checks, blocked work and uncertain outcomes. Completed calls retain
+their evidence. Registered inboxes do not count as running work. Select a tile
+for the operation, provider, run, receipt and recorded knowledge relationships.
+
+Ask the conversation to **run the operational review playbook**. Its versioned
+nine-step dependency graph inspects this workspace and its four lanes, checks
+original archives, resolves related evidence and experiences, compares the
+accepted baseline, and proposes next work. It performs no inference, deployment,
+service changes or automatic repair. It records its own operational receipts and
+updates the private rebuildable memory index.
+
+Open **Experiences, lessons and runbooks** to inspect actual outcomes and their
+relations. Draft a lesson from retained experience, check its original independent
+evidence, then explicitly adopt its bounded guidance. Evidence checking establishes
+sources and outcomes; freeform advice keeps its limits and counterexamples.
+Adopted guidance is frozen into matching future workflow reviews and actual model
+inputs. Missing or changed originals invalidate its use without rewriting history.
+
+The Knowledge and Experience, Workflow Engineering, and Reliability teams own
+these concrete operations. Their catalog presence grants no additional host tools.
+The [operating platform](docs/operating_platform.md) maps implemented capabilities,
+remaining execution boundaries, release policy and the next engineering stages.
 
 ## Projects
 
 Use the project drawer to reopen a working directory and its conversation. Your
 first visit asks for project context and setup choices. Each project keeps a
 private operational ledger and an embedded memory graph. The director receives
-matching records with their source IDs. Fleet shows one square per role. Select it for the team, current evidence and local role folder.
+matching records with their source IDs. Team shows the core responsibilities;
+Full catalog exposes every role, its current evidence and local role folder.
 
 Generated checkouts include a protected-branch CI pipeline. The independent
 delivery worker can open, approve and merge a feature MR in either bound repository.
@@ -41,6 +105,14 @@ runner with the site's activation and health checks. Read the
 
 ## Branch environments
 
+The pipeline strip shows all four environments, their actual revisions, current
+health and evidence-linked gates, including failed or unavailable lanes. Open
+**Operations** for priority queues, route/resource limits, admission occupancy,
+latency, adaptive backoff and unknown-execution holds. Each workflow selects its
+own priority and bounded concurrency before approval. Read the
+[concurrency and operations guide](docs/concurrency_operations.md) for the working
+scope, routing policy and recovery controls.
+
 Open **Projects → Environments** and press **Start** on **rapid-dev**. The first start in an empty workspace builds the application seed and its editable Git candidate. In a bound Git project, choose a committed branch. The preview opens in a modal. Each lane has an independent local runtime and private state. The current host requires Linux x86-64 and Bubblewrap with working user namespaces.
 
 | Lane | Operation |
@@ -49,6 +121,10 @@ Open **Projects → Environments** and press **Start** on **rapid-dev**. The fir
 | rapid-test | Run the controller’s qualification checks against that commit |
 | stage | Start the qualified revision with the live hosting recipe |
 | live | Confirm promotion of the exact revision running in stage |
+
+The main page displays the accepted live frontend. Its stable controller keeps
+the conversation and ledger. A **Refresh live** notice loads a newly promoted
+interface at the same address; live never embeds another full copy of itself.
 
 For a completed feature run, **Qualify locally** stages the reviewed files on a separate work branch, runs rapid-test and starts stage after it passes. The protected local `qualification` ref records accepted commits. Each lane supports stop and restart. Open the [delivery guide](docs/project_delivery.md) for the runtime prerequisites and scope.
 
@@ -77,6 +153,20 @@ implementation contracts for subsequent releases.
 
 ## Use the chat
 
+Describe the intended result and settle the details in the main conversation.
+When enough is known, the conversation prepares a bounded workflow proposal.
+Review its scope, provider routes and independent checks, then choose **Approve
+and run**. The controller carries that approved mission through its complete
+pipeline. Progress and evidence distinguish actual work from configuration.
+
+The first proposed mission is **Assess and assemble this workspace**. It exercises
+the full catalog and saves a substantial example. **Improve this interface** is
+a smaller presentation change; **Check this environment** observes drift and
+produces a report without deploying a repair. Recipes are versioned in
+`orchestration_interface/workflows.json`.
+
+Advanced artifact runs remain available separately:
+
 1. Talk through the intent, or choose **Try a run** for a focus-timer example.
 2. **Prepare run**: choose an implementation brief, a static web scaffold or a scoped feature change,
    acceptance criteria, a time limit, maximum concurrent agents, and retry limit.
@@ -86,13 +176,15 @@ implementation contracts for subsequent releases.
 
 The dispatcher selects one builder and, for scaffolds when capacity permits,
 an independent intent analyst. A separate reviewer checks the unchanged criteria;
-a cheap archivist files a source-linked candidate lesson. All workflow roles use
+a cheap archivist files a source-linked candidate lesson. These legacy artifact roles use
 GPT-6 Luna at low effort and Standard speed. New project conversations start on Luna at low effort. Existing director threads keep their model and effort.
 
-Time is a ceiling, not a minimum duration. The controller enforces 1–30 minutes,
+For these legacy artifact runs, time is a ceiling, not a minimum duration. The controller enforces 1–30 minutes,
 1–8 maximum concurrent role sessions, and 0–2 repair retries; current templates
-need at most two concurrent sessions. One workflow runs at a time, and chat pauses
-during it. A repeated Run request cannot duplicate the same approved work.
+need at most two concurrent sessions. One legacy artifact run executes at a time,
+and chat pauses during that run. Approved missions keep the main conversation
+available within the shared model-capacity bound. A repeated Run request cannot
+duplicate the same approved work.
 
 Rough estimates use published Codex **credit** token rates. They are not dollars,
 account charges, or enforced spend caps. Dollar budgets are unavailable. A result
@@ -102,7 +194,7 @@ approved retries. The user can inspect and approve a new proposal.
 
 ## Manager coordination
 
-Open **Fleet → Coordination** to register this project's ten manager addresses. Type
+Open **Fleet → Coordination** to register this project's 24 manager addresses. Type
 `@implementation` or another listed alias at the start of a chat message. Mail waits
 in SQLite while an address is unregistered. Registration checks the local Codex account
 and model availability. Idle managers use zero inference turns. Each workflow worker
@@ -114,8 +206,9 @@ estimate and proposed improvement with its native turn ID. The controller counts
 votes. A model's confidence is its own estimate. Deployment uses its separate test
 and protected promotion gates.
 
-The top bar lists running environments. Select **rapid-dev**, **rapid-test**, **stage**
-or **live** to switch the open preview. Closing the preview returns to the same project.
+The top bar lists running environments. **rapid-dev**, **rapid-test** and **stage**
+open isolated previews. **live** is the main interface; its action refreshes the
+accepted release at the same address while preserving the project conversation.
 
 Fleet groups every configured seat by team. Select a square to view its contract,
 open its folder or change the agent name, guidance and desktop setting. **Safe**
@@ -136,9 +229,11 @@ Git history and project audit trail remain available.
 
 ## Run locally
 
-Requires Python 3.11+, Linux or macOS, and an installed, signed-in Codex CLI for
-conversation and workflows. There are no runtime dependencies or frontend builds.
-The adapter was qualified with Codex 0.174.0.
+Requires Python 3.11+ and Git. The four isolated environments require Linux x86-64,
+Bubblewrap and working user namespaces; independent visual checks require Chromium.
+A Codex route needs an installed, signed-in Codex CLI. HTTP-only chat and worker
+routes use their selected compatible provider instead. The Python controller has
+no third-party runtime dependencies or frontend build.
 
 For a fixed deployment, choose an existing project and a private state directory outside its checkout:
 
@@ -172,7 +267,7 @@ are observations to inspect, not automatically adopted policy. Restart marks
 interrupted runs uncertain without replaying them. Cancellation can leave useful
 candidate artifacts and records, clearly labelled with the actual outcome.
 
-**Fleet → New order** retains the separate versioned contract queue for future
+**Team → Work orders → New order** retains the separate versioned contract queue for future
 repository workflows. Queued orders do not start runs. CLI inspection remains:
 
 ```bash
@@ -182,10 +277,12 @@ python3 -m orchestration_interface receipts --subject BUILD_OR_REQUEST_ID
 python3 -m orchestration_interface submit contract.json --request-key unique-id
 ```
 
-This preview is single-user and local-only. Changing a bound repository requires the separate delivery worker. Remote login,
-enforced spend caps and unattended promotion remain future work. Do not expose the HTTP server on a
-shared/public network. SQLite triggers protect normal ledger operations, not an
-attacker who controls its database file. No public release has been published.
+This preview is single-user and local-only. Approved missions automate their
+bounded local pipeline; external repository delivery and production access need
+their separately bound worker and credentials. Enforced monetary spend caps and
+shared remote login are unavailable. Keep the HTTP listener local. SQLite triggers
+protect normal ledger operations, not an attacker who controls its database file.
+Use [release history](https://github.com/theonewhobecomes/orchestration-interface/releases) for earlier versions. Keep each installation in its own directory with separate state.
 
 ## Verification
 

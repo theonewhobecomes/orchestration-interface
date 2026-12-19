@@ -29,3 +29,13 @@ Model agreement is not acceptance evidence. Reasoning effort is not a price tier
 Self-improvement uses a candidate Git worktree and separate test state. Never let
 a candidate replace the running controller, rewrite its acceptance criteria, or
 modify the stable release's database. No version 1.0 claim until release gates pass.
+
+## New operator
+
+Read INSTALL.md. Begin with the loopback interface and the offline exercise in
+docs/workshop.md. No account, model, external database or VM is needed for that
+exercise. Respect the chosen scope. Keep identity and credentials separate as
+described in docs/access.md. Use docs/growth.md for the next proposal. Recheck
+the original observations, preserve dissent and retain the user's stop condition.
+Never infer permission to provision, ingest personal information or publish from
+a successful example. Controller and provider caps bound work, they grant none.

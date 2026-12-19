@@ -1,3 +1,3 @@
-"""Local conversation and durable work orders for a Codex fleet."""
+"""Provider-adaptive conversations, bounded workflows and local release evidence."""
 
-__version__ = "0.2.0.dev0"
+__version__ = "0.5.0.dev3"

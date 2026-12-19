@@ -17,7 +17,15 @@ from .roster import instruction
 
 PACKAGE = Path(__file__).resolve().parent
 PUBLIC_FILES = (
-    "__init__.py", "__main__.py", "assembly.py", "assembly.json", "cli.py",
+    "manifest.py", "routines.py", "delegation.py", "watch.py", "static/manifest.js", "static/manifest.css",
+    "workshop.py", "access.py", "memory_lab.py", "restore.sql", "static/workshop.js", "static/workshop.css",
+    "pipeline.py", "performance.py", "capacity_probe.py", "static/pipeline.css", "static/performance.js", "static/performance.css",
+    "activity.py", "knowledge.py", "operations.py", "runbooks.py",
+    "static/operating.js", "static/operating.css",
+    "missions.py", "organization.py", "provider_workers.py", "assessment.py", "capacity.py", "contract_review.py", "provenance.py",
+    "live_frontend.py", "browser_checks.py", "workflows.json",
+    "static/missions.js", "static/missions.css", "static/theme.css",
+    "__init__.py", "__main__.py", "onboarding.py", "providers.py", "installer.py", "static/onboarding.js", "static/onboarding.css", "assembly.py", "assembly.json", "cli.py",
     "sprint.py", "desktop.py", "desktop_session.py",
     "coordination.py", "coordination_native.py", "mentions.py",
     "codex.py", "contracts.py", "fleet.json", "ledger.py", "runtime.py",
@@ -25,7 +33,37 @@ PUBLIC_FILES = (
     "static/projects.js", "static/index.html", "static/style.css", "static/panels.css",
 )
 DEVELOPMENT_FILES = (
+    "docs/manifest.md", "docs/routines.md", "docs/delegation.md",
+    "tests/test_manifest.py", "tests/test_routines.py", "tests/test_delegation.py",
+    "tests/test_watch.py", "tests/manifest_browser_check.cjs", "tests/routine_review_browser_check.cjs",
+    "docs/workshop.md", "docs/access.md", "docs/growth.md", "docs/memory_lab.md",
+    "tests/test_memory_lab.py", "tests/test_workshop.py", "tests/workshop_browser_check.cjs",
+    'docs/concurrency_operations.md', 'tests/test_capacity.py', 'tests/test_provider_capacity.py',
+    'tests/test_dispatch_integration.py', 'tests/test_pipeline.py', 'tests/test_performance_ui.py', 'tests/test_capacity_probe.py',
+    'docs/operating_platform.md',
+    'tests/test_activity.py', 'tests/test_activity_ui.py', 'tests/test_knowledge.py', 'tests/test_runbooks.py',
+    'tests/test_operating_api.py', 'tests/test_operating_memory.py', 'tests/test_operating_ui.py',
     'LICENSE',
+    'INSTALL.md',
+    'docs/onboarding.md',
+    'docs/first_mission.md',
+    'tests/test_provider_workers.py',
+    'tests/test_assessment.py',
+    'tests/test_browser_checks.py',
+    'tests/test_live_frontend.py',
+    'tests/test_mission_delivery.py',
+    'tests/test_missions_ui.py',
+    'tests/test_missions.py',
+    'tests/test_mission_memory.py',
+    'tests/test_qualify_installation.py',
+    'tests/test_contract_review.py',
+    'tests/test_provenance.py',
+    'tests/test_on_screen_qualification.py',
+    'tests/test_mission_repairs.py',
+    'tests/test_director_proposals.py',
+    'tests/test_onboarding.py',
+    'tests/test_providers.py',
+    'tests/onboarding_browser_check.cjs',
     'AGENTS.md',
     'README.md',
     'pyproject.toml',
@@ -64,6 +102,8 @@ DEVELOPMENT_FILES = (
     'tests/workflow_browser_check.cjs',
     'tools/README.md',
     'tools/concurrency_probe.py',
+    'tools/qualify_installation.py',
+    'tools/on_screen_qualification.py',
 )
 LAUNCH = '''"""Start this installation with its own local ledger."""
 import sys
@@ -109,6 +149,9 @@ def defaults() -> dict[str, str]:
 
 def sources() -> dict[str, bytes]:
     """Select shipped project files individually; never walk an install or checkout."""
+    from .organization import team_index
+    from .roster import manager_roles
+
     result = {}
     for name in PUBLIC_FILES:
         path = PACKAGE / name
@@ -118,12 +161,21 @@ def sources() -> dict[str, bytes]:
     source_root = PACKAGE.parent
     installed_files = {}
     if not (source_root / "pyproject.toml").is_file():
-        dist = importlib.metadata.distribution("orchestration-interface")
         prefix = "share/orchestration-interface/blueprint/"
-        for item in dist.files or ():
-            location = str(item)
-            if prefix in location:
-                installed_files[location.split(prefix, 1)[1]] = Path(dist.locate_file(item))
+        # A pip --target install moves the share tree beside the package.
+        # Recent importlib versions omit moved data files from dist.files.
+        if (source_root / prefix).is_dir():
+            for name in DEVELOPMENT_FILES:
+                path = source_root / prefix / name
+                if path.resolve() != path:
+                    raise ValueError("Public development input changed location: " + name)
+                installed_files[name] = path
+        else:
+            dist = importlib.metadata.distribution("orchestration-interface")
+            for item in dist.files or ():
+                location = str(item)
+                if prefix in location:
+                    installed_files[location.split(prefix, 1)[1]] = Path(dist.locate_file(item))
     for name in DEVELOPMENT_FILES:
         path = installed_files.get(name) if installed_files else source_root / name
         if path is None or path.is_symlink() or not path.is_file():
@@ -133,6 +185,33 @@ def sources() -> dict[str, bytes]:
         result[name] = path.read_bytes()
     for role in catalog()["roles"]:
         result[f"agents/{role['id']}/AGENTS.md"] = instruction(role).encode()
+    for role in manager_roles():
+        result[f"managers/{role['id']}/AGENTS.md"] = instruction(role).encode()
+    index = team_index()
+    result["teams/index.json"] = (json.dumps(index, indent=2) + "\n").encode()
+    result["teams/SHARED_POLICY.md"] = ("# Shared operating policy\n\n" +
+        "\n\n".join(key.replace("_", " ").title() + ": " + value
+                     for key, value in index["common_policy"].items()) + "\n").encode()
+    lines = ["# Your team", "", "Start with Build, Check and Release in the interface.",
+             "Open a domain below for its manager and roles. The IDs match the GUI.",
+             "Configured folders do not establish that a model ran or a task passed.", "",
+             "Read [the shared operating policy](SHARED_POLICY.md), then follow ../docs/first_mission.md to assemble and prove this installation.", ""]
+    for team in index["teams"]:
+        lines.append(f"- [{team['name']}]({team['id']}/AGENTS.md): {team['responsibility']}")
+        members = ["# " + team["name"], "", team["responsibility"], "",
+                   "[Shared operating policy](../SHARED_POLICY.md)", "",
+                   f"Manager: [{team['manager']}](../../managers/{team['manager']}/AGENTS.md)", "", "## Roles", ""]
+        for role in team["roles"]:
+            if role["id"] == team["manager"]:
+                continue
+            members.append(f"- [{role['name']}](../../agents/{role['id']}/AGENTS.md): {role['responsibility']}")
+        result[f"teams/{team['id']}/AGENTS.md"] = ("\n".join(members) + "\n").encode()
+    lines.append("- [Shared responsibilities](shared/AGENTS.md): owner, conversation, scope assessment and archive.")
+    shared = ["# Shared responsibilities", "", "These seats serve every domain. Human and deterministic seats are labelled explicitly.", "", "[Shared operating policy](../SHARED_POLICY.md)", ""]
+    for role in index["shared"]:
+        shared.append(f"- [{role['name']}](../../agents/{role['id']}/AGENTS.md) · {role['execution']}")
+    result["teams/shared/AGENTS.md"] = ("\n".join(shared) + "\n").encode()
+    result["teams/README.md"] = ("\n".join(lines) + "\n").encode()
     result["start.py"] = LAUNCH.encode()
     return result
 

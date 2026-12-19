@@ -1,0 +1,958 @@
+{
+  "schema_version": 1,
+  "common_policy": {
+    "anti_mirror": "Describe the observation in your own words and cite its source. Repetition does not corroborate it.",
+    "anti_sycophancy": "Test the favored answer against counterevidence. Record disagreements and uncertainty even when the owner expects success.",
+    "anti_drift": "Carry forward the approved objective, exclusions and unresolved questions. Stop at the boundary and propose new responsibility separately.",
+    "approval": "Only the human owner records scope and release approval.",
+    "enforcement": "The controller grants capabilities and enforces the frozen bounds and release gates.",
+    "verification": "Roles supply evidence and judgments within assigned scope. Required negative checks can hold promotion through controller policy; role text cannot independently grant or revoke permissions.",
+    "procedure_context": "Resolve the then-current approved candidate revision, provider route and scope for each execution. Observed values are dated evidence, not permanent comparison targets or future authorization.",
+    "observations": "Configuration is distinct from observed connection health and generation. Unknown capability or health is unestablished, not a measured failure."
+  },
+  "default_teams": [
+    "implementation",
+    "verification",
+    "release"
+  ],
+  "teams": [
+    {
+      "id": "execution",
+      "name": "Execution",
+      "responsibility": "Coordinate bounded multi-step execution",
+      "default_visible": false,
+      "manager": "manager.execution",
+      "roles": [
+        {
+          "id": "manager.execution",
+          "name": "Execution manager",
+          "responsibility": "Coordinate bounded multi-step execution",
+          "execution": "model"
+        },
+        {
+          "id": "execution.operator",
+          "name": "Operator",
+          "responsibility": "Operator: coordinate bounded multi-step execution.",
+          "execution": "model"
+        },
+        {
+          "id": "execution.dependency_coordinator",
+          "name": "Dependency coordinator",
+          "responsibility": "Dependency coordinator: coordinate bounded multi-step execution.",
+          "execution": "model"
+        },
+        {
+          "id": "execution.recovery_analyst",
+          "name": "Recovery analyst",
+          "responsibility": "Recovery analyst: coordinate bounded multi-step execution.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "implementation",
+      "name": "Implementation",
+      "responsibility": "Build scoped features and fixes",
+      "default_visible": true,
+      "manager": "manager.implementation",
+      "roles": [
+        {
+          "id": "manager.implementation",
+          "name": "Implementation manager",
+          "responsibility": "Build scoped features and fixes",
+          "execution": "model"
+        },
+        {
+          "id": "builder",
+          "name": "Component builder",
+          "responsibility": "Component builder: build scoped features and fixes.",
+          "execution": "model"
+        },
+        {
+          "id": "implementation.integration_builder",
+          "name": "Integration builder",
+          "responsibility": "Integration builder: build scoped features and fixes.",
+          "execution": "model"
+        },
+        {
+          "id": "implementation.focused_test_author",
+          "name": "Focused test author",
+          "responsibility": "Focused test author: build scoped features and fixes.",
+          "execution": "model"
+        },
+        {
+          "id": "implementation.component_media_extractor",
+          "name": "Media extractor",
+          "responsibility": "Perform only the separately approved media specialty contract.",
+          "execution": "model"
+        },
+        {
+          "id": "implementation.component_media_generator",
+          "name": "Media generator",
+          "responsibility": "Perform only the separately approved media specialty contract.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "pipeline",
+      "name": "Pipeline medicine",
+      "responsibility": "Diagnose build, delivery and runtime pipeline failures",
+      "default_visible": false,
+      "manager": "manager.pipeline",
+      "roles": [
+        {
+          "id": "manager.pipeline",
+          "name": "Pipeline medicine manager",
+          "responsibility": "Diagnose build, delivery and runtime pipeline failures",
+          "execution": "model"
+        },
+        {
+          "id": "pipeline.failure_investigator",
+          "name": "Failure investigator",
+          "responsibility": "Failure investigator: diagnose build, delivery and runtime pipeline failures.",
+          "execution": "model"
+        },
+        {
+          "id": "pipeline.repair_author",
+          "name": "Repair author",
+          "responsibility": "Repair author: diagnose build, delivery and runtime pipeline failures.",
+          "execution": "model"
+        },
+        {
+          "id": "pipeline.recovery_verifier",
+          "name": "Recovery verifier",
+          "responsibility": "Recovery verifier: diagnose build, delivery and runtime pipeline failures.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "escalation",
+      "name": "Escalation",
+      "responsibility": "Resolve difficult cross-domain blockers",
+      "default_visible": false,
+      "manager": "manager.escalation",
+      "roles": [
+        {
+          "id": "manager.escalation",
+          "name": "Escalation manager",
+          "responsibility": "Resolve difficult cross-domain blockers",
+          "execution": "model"
+        },
+        {
+          "id": "escalation.root_cause_analyst",
+          "name": "Root-cause analyst",
+          "responsibility": "Root-cause analyst: resolve difficult cross-domain blockers.",
+          "execution": "model"
+        },
+        {
+          "id": "escalation.options_analyst",
+          "name": "Options analyst",
+          "responsibility": "Options analyst: resolve difficult cross-domain blockers.",
+          "execution": "model"
+        },
+        {
+          "id": "escalation.resolution_verifier",
+          "name": "Resolution verifier",
+          "responsibility": "Resolution verifier: resolve difficult cross-domain blockers.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "verification",
+      "name": "Independent checkers",
+      "responsibility": "Follow completed work and independently challenge its evidence",
+      "default_visible": true,
+      "manager": "manager.verification",
+      "roles": [
+        {
+          "id": "manager.verification",
+          "name": "Independent checkers manager",
+          "responsibility": "Follow completed work and independently challenge its evidence",
+          "execution": "model"
+        },
+        {
+          "id": "reviewer",
+          "name": "Acceptance checker",
+          "responsibility": "Acceptance checker: follow completed work and independently challenge its evidence.",
+          "execution": "model"
+        },
+        {
+          "id": "verification.regression_checker",
+          "name": "Regression checker",
+          "responsibility": "Regression checker: follow completed work and independently challenge its evidence.",
+          "execution": "model"
+        },
+        {
+          "id": "verification.adversarial_reviewer",
+          "name": "Adversarial reviewer",
+          "responsibility": "Adversarial reviewer: follow completed work and independently challenge its evidence.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "decomposition",
+      "name": "Decomposition",
+      "responsibility": "Turn intent into scoped, dependency-aware work orders",
+      "default_visible": false,
+      "manager": "manager.decomposition",
+      "roles": [
+        {
+          "id": "manager.decomposition",
+          "name": "Decomposition manager",
+          "responsibility": "Turn intent into scoped, dependency-aware work orders",
+          "execution": "model"
+        },
+        {
+          "id": "intent_analyst",
+          "name": "Requirements analyst",
+          "responsibility": "Requirements analyst: turn intent into scoped, dependency-aware work orders.",
+          "execution": "model"
+        },
+        {
+          "id": "decomposition.dependency_mapper",
+          "name": "Dependency mapper",
+          "responsibility": "Dependency mapper: turn intent into scoped, dependency-aware work orders.",
+          "execution": "model"
+        },
+        {
+          "id": "decomposition.contract_author",
+          "name": "Contract author",
+          "responsibility": "Contract author: turn intent into scoped, dependency-aware work orders.",
+          "execution": "model"
+        },
+        {
+          "id": "decomposition.calendar_specialist",
+          "name": "Calendar specialist",
+          "responsibility": "Run last to organize evidence-linked specialist findings into bounded proposed calendar groups and priorities.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "recomposition",
+      "name": "Recomposition",
+      "responsibility": "Integrate accepted components into a coherent result",
+      "default_visible": false,
+      "manager": "manager.recomposition",
+      "roles": [
+        {
+          "id": "manager.recomposition",
+          "name": "Recomposition manager",
+          "responsibility": "Integrate accepted components into a coherent result",
+          "execution": "model"
+        },
+        {
+          "id": "recomposition.integrator",
+          "name": "Integrator",
+          "responsibility": "Integrator: integrate accepted components into a coherent result.",
+          "execution": "model"
+        },
+        {
+          "id": "recomposition.interface_reviewer",
+          "name": "Interface reviewer",
+          "responsibility": "Interface reviewer: integrate accepted components into a coherent result.",
+          "execution": "model"
+        },
+        {
+          "id": "recomposition.release_assembler",
+          "name": "Release assembler",
+          "responsibility": "Release assembler: integrate accepted components into a coherent result.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "standards",
+      "name": "Standards and templates",
+      "responsibility": "Maintain shared interfaces, conventions and reusable templates",
+      "default_visible": false,
+      "manager": "manager.standards",
+      "roles": [
+        {
+          "id": "manager.standards",
+          "name": "Standards and templates manager",
+          "responsibility": "Maintain shared interfaces, conventions and reusable templates",
+          "execution": "model"
+        },
+        {
+          "id": "standards.standards_reviewer",
+          "name": "Standards reviewer",
+          "responsibility": "Standards reviewer: maintain shared interfaces, conventions and reusable templates.",
+          "execution": "model"
+        },
+        {
+          "id": "standards.template_author",
+          "name": "Template author",
+          "responsibility": "Template author: maintain shared interfaces, conventions and reusable templates.",
+          "execution": "model"
+        },
+        {
+          "id": "standards.compatibility_checker",
+          "name": "Compatibility checker",
+          "responsibility": "Compatibility checker: maintain shared interfaces, conventions and reusable templates.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "documentation",
+      "name": "Documentation",
+      "responsibility": "Create accurate explanations and usable operating guidance",
+      "default_visible": false,
+      "manager": "manager.documentation",
+      "roles": [
+        {
+          "id": "manager.documentation",
+          "name": "Documentation manager",
+          "responsibility": "Create accurate explanations and usable operating guidance",
+          "execution": "model"
+        },
+        {
+          "id": "documentation.technical_writer",
+          "name": "Technical writer",
+          "responsibility": "Technical writer: create accurate explanations and usable operating guidance.",
+          "execution": "model"
+        },
+        {
+          "id": "documentation.example_verifier",
+          "name": "Example verifier",
+          "responsibility": "Example verifier: create accurate explanations and usable operating guidance.",
+          "execution": "model"
+        },
+        {
+          "id": "documentation.editorial_reviewer",
+          "name": "Editorial reviewer",
+          "responsibility": "Editorial reviewer: create accurate explanations and usable operating guidance.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "incidents",
+      "name": "Incident triage",
+      "responsibility": "Interpret event-driven alerts and choose a bounded response",
+      "default_visible": false,
+      "manager": "manager.incidents",
+      "roles": [
+        {
+          "id": "manager.incidents",
+          "name": "Incident triage manager",
+          "responsibility": "Interpret event-driven alerts and choose a bounded response",
+          "execution": "model"
+        },
+        {
+          "id": "incidents.signal_analyst",
+          "name": "Signal analyst",
+          "responsibility": "Signal analyst: interpret event-driven alerts and choose a bounded response.",
+          "execution": "model"
+        },
+        {
+          "id": "incidents.impact_analyst",
+          "name": "Impact analyst",
+          "responsibility": "Impact analyst: interpret event-driven alerts and choose a bounded response.",
+          "execution": "model"
+        },
+        {
+          "id": "incidents.runbook_coordinator",
+          "name": "Runbook coordinator",
+          "responsibility": "Runbook coordinator: interpret event-driven alerts and choose a bounded response.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "onboarding",
+      "name": "Setup and adoption",
+      "responsibility": "Guide installation, provider connection, identity setup and first successful work",
+      "default_visible": false,
+      "manager": "manager.onboarding",
+      "roles": [
+        {
+          "id": "manager.onboarding",
+          "name": "Setup and adoption manager",
+          "responsibility": "Guide installation, provider connection, identity setup and first successful work",
+          "execution": "model"
+        },
+        {
+          "id": "onboarding.investigator",
+          "name": "Setup and adoption investigator",
+          "responsibility": "Guide installation, provider connection, identity setup and first successful work. Assigned responsibility: investigator.",
+          "execution": "model"
+        },
+        {
+          "id": "onboarding.implementer",
+          "name": "Setup and adoption implementer",
+          "responsibility": "Guide installation, provider connection, identity setup and first successful work. Assigned responsibility: implementer.",
+          "execution": "model"
+        },
+        {
+          "id": "onboarding.verifier",
+          "name": "Setup and adoption verifier",
+          "responsibility": "Guide installation, provider connection, identity setup and first successful work. Assigned responsibility: verifier.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "frontend",
+      "name": "Interface and accessibility",
+      "responsibility": "Build clear responsive interfaces and accessible user journeys",
+      "default_visible": false,
+      "manager": "manager.frontend",
+      "roles": [
+        {
+          "id": "manager.frontend",
+          "name": "Interface and accessibility manager",
+          "responsibility": "Build clear responsive interfaces and accessible user journeys",
+          "execution": "model"
+        },
+        {
+          "id": "frontend.investigator",
+          "name": "Interface and accessibility investigator",
+          "responsibility": "Build clear responsive interfaces and accessible user journeys. Assigned responsibility: investigator.",
+          "execution": "model"
+        },
+        {
+          "id": "frontend.implementer",
+          "name": "Interface and accessibility implementer",
+          "responsibility": "Build clear responsive interfaces and accessible user journeys. Assigned responsibility: implementer.",
+          "execution": "model"
+        },
+        {
+          "id": "frontend.verifier",
+          "name": "Interface and accessibility verifier",
+          "responsibility": "Build clear responsive interfaces and accessible user journeys. Assigned responsibility: verifier.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "backend",
+      "name": "Services and APIs",
+      "responsibility": "Build service APIs, integrations and reliable application behavior",
+      "default_visible": false,
+      "manager": "manager.backend",
+      "roles": [
+        {
+          "id": "manager.backend",
+          "name": "Services and APIs manager",
+          "responsibility": "Build service APIs, integrations and reliable application behavior",
+          "execution": "model"
+        },
+        {
+          "id": "backend.investigator",
+          "name": "Services and APIs investigator",
+          "responsibility": "Build service APIs, integrations and reliable application behavior. Assigned responsibility: investigator.",
+          "execution": "model"
+        },
+        {
+          "id": "backend.implementer",
+          "name": "Services and APIs implementer",
+          "responsibility": "Build service APIs, integrations and reliable application behavior. Assigned responsibility: implementer.",
+          "execution": "model"
+        },
+        {
+          "id": "backend.verifier",
+          "name": "Services and APIs verifier",
+          "responsibility": "Build service APIs, integrations and reliable application behavior. Assigned responsibility: verifier.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "name": "Data and migrations",
+      "responsibility": "Design storage, schema migrations, integrity checks and recovery",
+      "default_visible": false,
+      "manager": "manager.data",
+      "roles": [
+        {
+          "id": "manager.data",
+          "name": "Data and migrations manager",
+          "responsibility": "Design storage, schema migrations, integrity checks and recovery",
+          "execution": "model"
+        },
+        {
+          "id": "data.investigator",
+          "name": "Data and migrations investigator",
+          "responsibility": "Design storage, schema migrations, integrity checks and recovery. Assigned responsibility: investigator.",
+          "execution": "model"
+        },
+        {
+          "id": "data.implementer",
+          "name": "Data and migrations implementer",
+          "responsibility": "Design storage, schema migrations, integrity checks and recovery. Assigned responsibility: implementer.",
+          "execution": "model"
+        },
+        {
+          "id": "data.verifier",
+          "name": "Data and migrations verifier",
+          "responsibility": "Design storage, schema migrations, integrity checks and recovery. Assigned responsibility: verifier.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "inference",
+      "name": "Inference and providers",
+      "responsibility": "Connect model providers, evaluate models and manage usage constraints",
+      "default_visible": false,
+      "manager": "manager.inference",
+      "roles": [
+        {
+          "id": "manager.inference",
+          "name": "Inference and providers manager",
+          "responsibility": "Connect model providers, evaluate models and manage usage constraints",
+          "execution": "model"
+        },
+        {
+          "id": "inference.investigator",
+          "name": "Inference and providers investigator",
+          "responsibility": "Connect model providers, evaluate models and manage usage constraints. Assigned responsibility: investigator.",
+          "execution": "model"
+        },
+        {
+          "id": "inference.implementer",
+          "name": "Inference and providers implementer",
+          "responsibility": "Connect model providers, evaluate models and manage usage constraints. Assigned responsibility: implementer.",
+          "execution": "model"
+        },
+        {
+          "id": "inference.verifier",
+          "name": "Inference and providers verifier",
+          "responsibility": "Connect model providers, evaluate models and manage usage constraints. Assigned responsibility: verifier.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "media",
+      "name": "Images, audio and video",
+      "responsibility": "Integrate media generation and processing with verified outputs",
+      "default_visible": false,
+      "manager": "manager.media",
+      "roles": [
+        {
+          "id": "manager.media",
+          "name": "Images, audio and video manager",
+          "responsibility": "Integrate media generation and processing with verified outputs",
+          "execution": "model"
+        },
+        {
+          "id": "media.investigator",
+          "name": "Images, audio and video investigator",
+          "responsibility": "Integrate media generation and processing with verified outputs. Assigned responsibility: investigator.",
+          "execution": "model"
+        },
+        {
+          "id": "media.implementer",
+          "name": "Images, audio and video implementer",
+          "responsibility": "Integrate media generation and processing with verified outputs. Assigned responsibility: implementer.",
+          "execution": "model"
+        },
+        {
+          "id": "media.verifier",
+          "name": "Images, audio and video verifier",
+          "responsibility": "Integrate media generation and processing with verified outputs. Assigned responsibility: verifier.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "network",
+      "name": "Networks and devices",
+      "responsibility": "Observe authorized networks and integrate selected local devices",
+      "default_visible": false,
+      "manager": "manager.network",
+      "roles": [
+        {
+          "id": "manager.network",
+          "name": "Networks and devices manager",
+          "responsibility": "Observe authorized networks and integrate selected local devices",
+          "execution": "model"
+        },
+        {
+          "id": "network.investigator",
+          "name": "Networks and devices investigator",
+          "responsibility": "Observe authorized networks and integrate selected local devices. Assigned responsibility: investigator.",
+          "execution": "model"
+        },
+        {
+          "id": "network.implementer",
+          "name": "Networks and devices implementer",
+          "responsibility": "Observe authorized networks and integrate selected local devices. Assigned responsibility: implementer.",
+          "execution": "model"
+        },
+        {
+          "id": "network.verifier",
+          "name": "Networks and devices verifier",
+          "responsibility": "Observe authorized networks and integrate selected local devices. Assigned responsibility: verifier.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "observability",
+      "name": "Monitoring and diagnostics",
+      "responsibility": "Collect scoped health evidence, alerts and actionable diagnostics",
+      "default_visible": false,
+      "manager": "manager.observability",
+      "roles": [
+        {
+          "id": "manager.observability",
+          "name": "Monitoring and diagnostics manager",
+          "responsibility": "Collect scoped health evidence, alerts and actionable diagnostics",
+          "execution": "model"
+        },
+        {
+          "id": "observability.investigator",
+          "name": "Monitoring and diagnostics investigator",
+          "responsibility": "Collect scoped health evidence, alerts and actionable diagnostics. Assigned responsibility: investigator.",
+          "execution": "model"
+        },
+        {
+          "id": "observability.implementer",
+          "name": "Monitoring and diagnostics implementer",
+          "responsibility": "Collect scoped health evidence, alerts and actionable diagnostics. Assigned responsibility: implementer.",
+          "execution": "model"
+        },
+        {
+          "id": "observability.verifier",
+          "name": "Monitoring and diagnostics verifier",
+          "responsibility": "Collect scoped health evidence, alerts and actionable diagnostics. Assigned responsibility: verifier.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "name": "Access and isolation",
+      "responsibility": "Review identities, scoped permissions, secrets and enforced isolation",
+      "default_visible": false,
+      "manager": "manager.security",
+      "roles": [
+        {
+          "id": "manager.security",
+          "name": "Access and isolation manager",
+          "responsibility": "Review identities, scoped permissions, secrets and enforced isolation",
+          "execution": "model"
+        },
+        {
+          "id": "security.investigator",
+          "name": "Access and isolation investigator",
+          "responsibility": "Review identities, scoped permissions, secrets and enforced isolation. Assigned responsibility: investigator.",
+          "execution": "model"
+        },
+        {
+          "id": "security.implementer",
+          "name": "Access and isolation implementer",
+          "responsibility": "Review identities, scoped permissions, secrets and enforced isolation. Assigned responsibility: implementer.",
+          "execution": "model"
+        },
+        {
+          "id": "security.verifier",
+          "name": "Access and isolation verifier",
+          "responsibility": "Review identities, scoped permissions, secrets and enforced isolation. Assigned responsibility: verifier.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "environments",
+      "name": "Environment operations",
+      "responsibility": "Maintain rapid-dev, rapid-test, stage and live with revision evidence",
+      "default_visible": false,
+      "manager": "manager.environments",
+      "roles": [
+        {
+          "id": "manager.environments",
+          "name": "Environment operations manager",
+          "responsibility": "Maintain rapid-dev, rapid-test, stage and live with revision evidence",
+          "execution": "model"
+        },
+        {
+          "id": "environments.investigator",
+          "name": "Environment operations investigator",
+          "responsibility": "Maintain rapid-dev, rapid-test, stage and live with revision evidence. Assigned responsibility: investigator.",
+          "execution": "model"
+        },
+        {
+          "id": "environments.implementer",
+          "name": "Environment operations implementer",
+          "responsibility": "Maintain rapid-dev, rapid-test, stage and live with revision evidence. Assigned responsibility: implementer.",
+          "execution": "model"
+        },
+        {
+          "id": "environments.verifier",
+          "name": "Environment operations verifier",
+          "responsibility": "Maintain rapid-dev, rapid-test, stage and live with revision evidence. Assigned responsibility: verifier.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "release",
+      "name": "Release and recovery",
+      "responsibility": "Qualify exact revisions, stage releases and verify rollback paths",
+      "default_visible": true,
+      "manager": "manager.release",
+      "roles": [
+        {
+          "id": "manager.release",
+          "name": "Release and recovery manager",
+          "responsibility": "Qualify exact revisions, stage releases and verify rollback paths",
+          "execution": "model"
+        },
+        {
+          "id": "release.investigator",
+          "name": "Release and recovery investigator",
+          "responsibility": "Qualify exact revisions, stage releases and verify rollback paths. Assigned responsibility: investigator.",
+          "execution": "model"
+        },
+        {
+          "id": "release.implementer",
+          "name": "Release and recovery implementer",
+          "responsibility": "Qualify exact revisions, stage releases and verify rollback paths. Assigned responsibility: implementer.",
+          "execution": "model"
+        },
+        {
+          "id": "release.verifier",
+          "name": "Release and recovery verifier",
+          "responsibility": "Qualify exact revisions, stage releases and verify rollback paths. Assigned responsibility: verifier.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "name": "Research and discovery",
+      "responsibility": "Resolve unknowns from attributable sources and evaluate alternatives",
+      "default_visible": false,
+      "manager": "manager.research",
+      "roles": [
+        {
+          "id": "manager.research",
+          "name": "Research and discovery manager",
+          "responsibility": "Resolve unknowns from attributable sources and evaluate alternatives",
+          "execution": "model"
+        },
+        {
+          "id": "research.investigator",
+          "name": "Research and discovery investigator",
+          "responsibility": "Resolve unknowns from attributable sources and evaluate alternatives. Assigned responsibility: investigator.",
+          "execution": "model"
+        },
+        {
+          "id": "research.implementer",
+          "name": "Research and discovery implementer",
+          "responsibility": "Resolve unknowns from attributable sources and evaluate alternatives. Assigned responsibility: implementer.",
+          "execution": "model"
+        },
+        {
+          "id": "research.verifier",
+          "name": "Research and discovery verifier",
+          "responsibility": "Resolve unknowns from attributable sources and evaluate alternatives. Assigned responsibility: verifier.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "integration",
+      "name": "Tools and integrations",
+      "responsibility": "Connect approved external tools and validate their operation",
+      "default_visible": false,
+      "manager": "manager.integration",
+      "roles": [
+        {
+          "id": "manager.integration",
+          "name": "Tools and integrations manager",
+          "responsibility": "Connect approved external tools and validate their operation",
+          "execution": "model"
+        },
+        {
+          "id": "integration.investigator",
+          "name": "Tools and integrations investigator",
+          "responsibility": "Connect approved external tools and validate their operation. Assigned responsibility: investigator.",
+          "execution": "model"
+        },
+        {
+          "id": "integration.implementer",
+          "name": "Tools and integrations implementer",
+          "responsibility": "Connect approved external tools and validate their operation. Assigned responsibility: implementer.",
+          "execution": "model"
+        },
+        {
+          "id": "integration.verifier",
+          "name": "Tools and integrations verifier",
+          "responsibility": "Connect approved external tools and validate their operation. Assigned responsibility: verifier.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "name": "Performance and quality",
+      "responsibility": "Measure performance, test reliability and challenge acceptance evidence",
+      "default_visible": false,
+      "manager": "manager.quality",
+      "roles": [
+        {
+          "id": "manager.quality",
+          "name": "Performance and quality manager",
+          "responsibility": "Measure performance, test reliability and challenge acceptance evidence",
+          "execution": "model"
+        },
+        {
+          "id": "quality.investigator",
+          "name": "Performance and quality investigator",
+          "responsibility": "Measure performance, test reliability and challenge acceptance evidence. Assigned responsibility: investigator.",
+          "execution": "model"
+        },
+        {
+          "id": "quality.implementer",
+          "name": "Performance and quality implementer",
+          "responsibility": "Measure performance, test reliability and challenge acceptance evidence. Assigned responsibility: implementer.",
+          "execution": "model"
+        },
+        {
+          "id": "quality.verifier",
+          "name": "Performance and quality verifier",
+          "responsibility": "Measure performance, test reliability and challenge acceptance evidence. Assigned responsibility: verifier.",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "knowledge",
+      "name": "Knowledge and experience",
+      "responsibility": "Retain operational experiences, verify original sources and retrieve bounded adopted guidance",
+      "default_visible": false,
+      "manager": "manager.knowledge",
+      "roles": [
+        {
+          "id": "manager.knowledge",
+          "name": "Knowledge and experience manager",
+          "responsibility": "Retain operational experiences, verify original sources and retrieve bounded adopted guidance",
+          "execution": "model"
+        },
+        {
+          "id": "knowledge.experience_curator",
+          "name": "Experience curator",
+          "responsibility": "Record immutable operational outcomes and propose source-linked lessons",
+          "execution": "model"
+        },
+        {
+          "id": "knowledge.evidence_examiner",
+          "name": "Evidence examiner",
+          "responsibility": "Re-resolve original receipts, qualification and archive seals before retained evidence is reused",
+          "execution": "model"
+        },
+        {
+          "id": "knowledge.retrieval_steward",
+          "name": "Retrieval steward",
+          "responsibility": "Retrieve applicable adopted guidance with scope, provenance and counterexamples",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "workflows",
+      "name": "Workflow engineering",
+      "responsibility": "Compose, validate and execute versioned runbooks and playbooks with explicit operation contracts",
+      "default_visible": false,
+      "manager": "manager.workflows",
+      "roles": [
+        {
+          "id": "manager.workflows",
+          "name": "Workflow engineering manager",
+          "responsibility": "Compose, validate and execute versioned runbooks and playbooks with explicit operation contracts",
+          "execution": "model"
+        },
+        {
+          "id": "workflows.runbook_author",
+          "name": "Runbook author",
+          "responsibility": "Prepare bounded runbook definitions and proposed next work from observed conditions",
+          "execution": "model"
+        },
+        {
+          "id": "workflows.workflow_validator",
+          "name": "Workflow validator",
+          "responsibility": "Validate dependency graphs, operation schemas, scope and immutable execution bindings",
+          "execution": "model"
+        },
+        {
+          "id": "workflows.playbook_operator",
+          "name": "Playbook operator",
+          "responsibility": "Execute approved controller operations in dependency order and retain step receipts",
+          "execution": "model"
+        }
+      ]
+    },
+    {
+      "id": "reliability",
+      "name": "Reliability and recovery",
+      "responsibility": "Observe running environments and enforce evidence-bound release and recovery decisions",
+      "default_visible": false,
+      "manager": "manager.reliability",
+      "roles": [
+        {
+          "id": "manager.reliability",
+          "name": "Reliability and recovery manager",
+          "responsibility": "Observe running environments and enforce evidence-bound release and recovery decisions",
+          "execution": "model"
+        },
+        {
+          "id": "reliability.health_observer",
+          "name": "Health observer",
+          "responsibility": "Inspect actual environment revisions, health and drift without inferring unobserved capabilities",
+          "execution": "model"
+        },
+        {
+          "id": "reliability.release_guard",
+          "name": "Release guard",
+          "responsibility": "Compare accepted and current evidence before automatic promotion inside an approved scope",
+          "execution": "model"
+        },
+        {
+          "id": "reliability.recovery_verifier",
+          "name": "Recovery verifier",
+          "responsibility": "Independently verify retained source integrity and recovery readback",
+          "execution": "model"
+        }
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "id": "owner",
+      "name": "Owner and release authority",
+      "execution": "human"
+    },
+    {
+      "id": "director",
+      "name": "Local director",
+      "execution": "model"
+    },
+    {
+      "id": "assessor",
+      "name": "Deterministic scope and cost assessor",
+      "execution": "controller"
+    },
+    {
+      "id": "archivist",
+      "name": "Source-linked archivist",
+      "execution": "model"
+    }
+  ],
+  "totals": {
+    "teams": 27,
+    "managers": 27,
+    "roles": 88
+  },
+  "assembled": false,
+  "mission_id": null
+}

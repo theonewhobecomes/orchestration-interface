@@ -23,7 +23,15 @@
         "Dependency coordinator",
         "Recovery analyst"
       ],
-      "max_specialists": 8
+      "max_specialists": 8,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
     },
     {
       "id": "implementation",
@@ -35,7 +43,15 @@
         "Integration builder",
         "Focused test author"
       ],
-      "max_specialists": 8
+      "max_specialists": 8,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
     },
     {
       "id": "pipeline",
@@ -47,7 +63,15 @@
         "Repair author",
         "Recovery verifier"
       ],
-      "max_specialists": 4
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
     },
     {
       "id": "escalation",
@@ -59,7 +83,15 @@
         "Options analyst",
         "Resolution verifier"
       ],
-      "max_specialists": 4
+      "max_specialists": 4,
+      "escalation_to": "owner",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
     },
     {
       "id": "verification",
@@ -71,7 +103,15 @@
         "Regression checker",
         "Adversarial reviewer"
       ],
-      "max_specialists": 4
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
     },
     {
       "id": "decomposition",
@@ -83,7 +123,15 @@
         "Dependency mapper",
         "Contract author"
       ],
-      "max_specialists": 4
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
     },
     {
       "id": "recomposition",
@@ -95,7 +143,15 @@
         "Interface reviewer",
         "Release assembler"
       ],
-      "max_specialists": 4
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
     },
     {
       "id": "standards",
@@ -107,7 +163,15 @@
         "Template author",
         "Compatibility checker"
       ],
-      "max_specialists": 3
+      "max_specialists": 3,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
     },
     {
       "id": "documentation",
@@ -119,7 +183,15 @@
         "Example verifier",
         "Editorial reviewer"
       ],
-      "max_specialists": 2
+      "max_specialists": 2,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
     },
     {
       "id": "incidents",
@@ -131,7 +203,355 @@
         "Impact analyst",
         "Runbook coordinator"
       ],
-      "max_specialists": 2
+      "max_specialists": 2,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
+    },
+    {
+      "id": "onboarding",
+      "name": "Setup and adoption",
+      "effort": "high",
+      "domain": "Guide installation, provider connection, identity setup and first successful work",
+      "specialists": [
+        "Investigator",
+        "Implementer",
+        "Verifier"
+      ],
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
+    },
+    {
+      "id": "frontend",
+      "name": "Interface and accessibility",
+      "effort": "high",
+      "domain": "Build clear responsive interfaces and accessible user journeys",
+      "specialists": [
+        "Investigator",
+        "Implementer",
+        "Verifier"
+      ],
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
+    },
+    {
+      "id": "backend",
+      "name": "Services and APIs",
+      "effort": "high",
+      "domain": "Build service APIs, integrations and reliable application behavior",
+      "specialists": [
+        "Investigator",
+        "Implementer",
+        "Verifier"
+      ],
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
+    },
+    {
+      "id": "data",
+      "name": "Data and migrations",
+      "effort": "high",
+      "domain": "Design storage, schema migrations, integrity checks and recovery",
+      "specialists": [
+        "Investigator",
+        "Implementer",
+        "Verifier"
+      ],
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
+    },
+    {
+      "id": "inference",
+      "name": "Inference and providers",
+      "effort": "high",
+      "domain": "Connect model providers, evaluate models and manage usage constraints",
+      "specialists": [
+        "Investigator",
+        "Implementer",
+        "Verifier"
+      ],
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
+    },
+    {
+      "id": "media",
+      "name": "Images, audio and video",
+      "effort": "high",
+      "domain": "Integrate media generation and processing with verified outputs",
+      "specialists": [
+        "Investigator",
+        "Implementer",
+        "Verifier"
+      ],
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
+    },
+    {
+      "id": "network",
+      "name": "Networks and devices",
+      "effort": "high",
+      "domain": "Observe authorized networks and integrate selected local devices",
+      "specialists": [
+        "Investigator",
+        "Implementer",
+        "Verifier"
+      ],
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
+    },
+    {
+      "id": "observability",
+      "name": "Monitoring and diagnostics",
+      "effort": "high",
+      "domain": "Collect scoped health evidence, alerts and actionable diagnostics",
+      "specialists": [
+        "Investigator",
+        "Implementer",
+        "Verifier"
+      ],
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
+    },
+    {
+      "id": "security",
+      "name": "Access and isolation",
+      "effort": "high",
+      "domain": "Review identities, scoped permissions, secrets and enforced isolation",
+      "specialists": [
+        "Investigator",
+        "Implementer",
+        "Verifier"
+      ],
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
+    },
+    {
+      "id": "environments",
+      "name": "Environment operations",
+      "effort": "high",
+      "domain": "Maintain rapid-dev, rapid-test, stage and live with revision evidence",
+      "specialists": [
+        "Investigator",
+        "Implementer",
+        "Verifier"
+      ],
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
+    },
+    {
+      "id": "release",
+      "name": "Release and recovery",
+      "effort": "high",
+      "domain": "Qualify exact revisions, stage releases and verify rollback paths",
+      "specialists": [
+        "Investigator",
+        "Implementer",
+        "Verifier"
+      ],
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
+    },
+    {
+      "id": "research",
+      "name": "Research and discovery",
+      "effort": "high",
+      "domain": "Resolve unknowns from attributable sources and evaluate alternatives",
+      "specialists": [
+        "Investigator",
+        "Implementer",
+        "Verifier"
+      ],
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
+    },
+    {
+      "id": "integration",
+      "name": "Tools and integrations",
+      "effort": "high",
+      "domain": "Connect approved external tools and validate their operation",
+      "specialists": [
+        "Investigator",
+        "Implementer",
+        "Verifier"
+      ],
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
+    },
+    {
+      "id": "quality",
+      "name": "Performance and quality",
+      "effort": "high",
+      "domain": "Measure performance, test reliability and challenge acceptance evidence",
+      "specialists": [
+        "Investigator",
+        "Implementer",
+        "Verifier"
+      ],
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
+    },
+    {
+      "id": "knowledge",
+      "name": "Knowledge and experience",
+      "effort": "medium",
+      "domain": "Retain operational experiences, verify original sources and retrieve bounded adopted guidance",
+      "specialists": [
+        "Experience curator",
+        "Evidence examiner",
+        "Retrieval steward"
+      ],
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
+    },
+    {
+      "id": "workflows",
+      "name": "Workflow engineering",
+      "effort": "medium",
+      "domain": "Compose, validate and execute versioned runbooks and playbooks with explicit operation contracts",
+      "specialists": [
+        "Runbook author",
+        "Workflow validator",
+        "Playbook operator"
+      ],
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
+    },
+    {
+      "id": "reliability",
+      "name": "Reliability and recovery",
+      "effort": "medium",
+      "domain": "Observe running environments and enforce evidence-bound release and recovery decisions",
+      "specialists": [
+        "Health observer",
+        "Release guard",
+        "Recovery verifier"
+      ],
+      "max_specialists": 4,
+      "escalation_to": "escalation",
+      "environment_lanes": [
+        "rapid-dev",
+        "rapid-test",
+        "stage",
+        "live"
+      ],
+      "independent_review": "verification"
     }
   ],
   "shared_roles": [
@@ -146,5 +566,14 @@
       "effort": "low",
       "operation": "File source-linked candidate lessons through the controller"
     }
-  ]
+  ],
+  "setup": {
+    "installer_model": "gpt-6.1-sol",
+    "installer_effort": "xhigh",
+    "worker_model": "gpt-6-luna",
+    "worker_effort": "low",
+    "default_chat_provider": "unconfigured",
+    "alternative_chat_provider": "codex",
+    "idle_inference_turns": 0
+  }
 }

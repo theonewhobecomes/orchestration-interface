@@ -201,8 +201,10 @@ function controls() {
   $('#prepare-run').disabled = busy || running || assessing || sending;
   $('#try-run').disabled = busy || running || assessing || sending;
   $('#connect').disabled = busy || running;
+  $('#connect').textContent = snapshot?.director?.provider === 'unconfigured' ? 'Choose provider' : 'Check connection';
   $('#stop').hidden = !busy;
-  $('#composer-state').textContent = running ? 'Codex · making' : 'Codex · planning';
+  $('#composer-state').textContent = running ? 'Workers · making' : snapshot?.mission?.status === 'running'
+    ? 'Your team is working · keep talking' : 'Ask a question or describe the next change';
 }
 function fleet(open, focus = false) {
   $('#fleet-panel').hidden = !open;
@@ -223,17 +225,19 @@ for (const button of document.querySelectorAll('[data-prompt]')) button.onclick 
   $('#prompt').focus();
 };
 $('#connect').onclick = async () => {
-  try { await api('/api/connect', {}); notice('Checking Codex…'); await refresh(); }
+  if (snapshot?.director?.provider === 'unconfigured') return $('#setup-open').click();
+  try { await api('/api/connect', {}); notice('Checking chat connection…'); await refresh(); }
   catch (error) { notice(error.message, true); }
 };
 $('#stop').onclick = async () => {
-  try { await api('/api/stop', {}); notice('Stop requested. Waiting for Codex.'); }
+  try { await api('/api/stop', {}); notice('Stop requested. Waiting for the active turn.'); }
   catch (error) { notice(error.message, true); }
 };
 $('#chat-form').onsubmit = async (event) => {
   event.preventDefault();
   const text = $('#prompt').value.trim();
   if (!text || sending || activeRun() || starting || directorBusy()) return;
+  if (snapshot?.director?.provider === 'unconfigured') return $('#setup-open').click();
   sending = true;
   controls();
   try { const result = await api('/api/chat', {text}); $('#prompt').value = ''; notice(''); await refresh(); if (result.addressed || result.mail) await window.oiCoordination?.addressed(); }
@@ -545,7 +549,9 @@ function render(data) {
   const runtime = data.director || {status: 'disconnected'};
   const busy = ['busy', 'connecting'].includes(runtime.status);
   const run = activeRun(data);
-  $('#connection-status').textContent = run ? 'Codex · run in progress' : `Codex chat · ${runtime.status === 'busy' ? 'thinking' : runtime.status}`;
+  const provider = {codex: 'Codex', featherless: 'Featherless', local: 'Local model', compatible: 'Compatible HTTP'}[runtime.provider];
+  $('#connection-status').textContent = run ? 'Run in progress' : provider
+    ? `${provider} chat · ${runtime.status === 'busy' ? 'thinking' : runtime.status}` : 'No chat provider selected';
   $('#connection-light').dataset.state = run || runtime.status === 'busy' ? 'active' : ['ready', 'connected'].includes(runtime.status) ? 'complete' : runtime.status === 'connecting' ? 'connecting' : 'idle';
   controls();
   window.oiCoordination?.render();
@@ -560,7 +566,7 @@ function render(data) {
     $('#messages').replaceChildren(...messages.map(message => {
       const article = node('article', undefined, `message ${['user', 'assistant', 'system'].includes(message.role) ? message.role : 'system'}`);
       const head = node('div', undefined, 'message-head');
-      head.append(node('span', {user: 'You', assistant: 'Local director · Codex', system: 'Controller'}[message.role] || 'Controller', 'speaker'));
+      head.append(node('span', {user: 'You', assistant: 'Orchestrator', system: 'Controller'}[message.role] || 'Controller', 'speaker'));
       const copy = node('button'); copyMessage(copy, () => message.text); head.append(copy);
       const body = node('div', undefined, 'message-body'); body.append(formatMessage(message.text));
       article.append(head, body);
@@ -616,6 +622,61 @@ async function poll() {
 let fleetBoard = null, selectedAgent = null, fleetSignature = '', openingAgent = false, stoppingFleet = false;
 const sprintDuties = {'decomposition.dependency_mapper': 'Decomposer', 'execution.dependency_coordinator': 'Sprint planner', 'recomposition.interface_reviewer': 'Validator', 'verification.adversarial_reviewer': 'Truthsayer', 'standards.standards_reviewer': 'Teacher', 'decomposition.calendar_specialist': 'Scheduler'};
 const fleetStates = new Set(['online', 'offline', 'warning', 'failed']);
+const activityStates = new Set(['configured', 'idle', 'queued', 'working', 'checking', 'blocked', 'completed', 'uncertain']);
+const activeEvidence = new Set(['worker.turn.started', 'operation.step.started', 'director.turn.started', 'legacy_session']);
+if (!document.body.hasAttribute('data-full-catalog')) document.body.dataset.fullCatalog = 'true';
+$('#full-catalog-toggle').setAttribute('aria-expanded', String(document.body.dataset.fullCatalog === 'true'));
+$('#full-catalog-toggle').textContent = document.body.dataset.fullCatalog === 'true' ? 'Hide full catalog' : 'Full catalog';
+function observedActivity(agent) {
+  const value = agent.activity && activityStates.has(agent.activity.state) ? agent.activity : null;
+  if (!value) return {state: ['warning', 'failed'].includes(agent.state) ? 'blocked' : 'configured', active: false,
+    operation: ['warning', 'failed'].includes(agent.state) ? agent.detail || 'Inspect the last status' : 'Configured; no observed operation', evidence: []};
+  const evidence = Array.isArray(value.evidence) ? value.evidence : [];
+  const active = value.active === true && ['working', 'checking'].includes(value.state) &&
+    evidence.some(row => row && activeEvidence.has(row.kind) && typeof row.id === 'string' && row.id);
+  if ((value.active || ['working', 'checking'].includes(value.state)) && !active) return {...value, evidence, state: 'uncertain', active: false, operation: 'Active operation has no attributable start receipt'};
+  if (!active && agent.state === 'warning') return {...value, evidence, state: 'blocked', active: false, operation: agent.detail || 'Inspect the role contract'};
+  return {...value, evidence, active};
+}
+function activityLabel(activity) {
+  if (activity.state === 'completed') return 'Completed · idle now';
+  if (activity.active && activity.activity_kind === 'provider_request' && !activity.remote_execution_confirmed) return 'Awaiting provider';
+  if (activity.active && activity.activity_kind === 'controller_operation') return activity.state === 'checking' ? 'Controller checking' : 'Controller working';
+  return humanize(activity.state);
+}
+function activityDetails(agent, activity) {
+  let panel = $('#agent-activity');
+  if (!panel) {
+    panel = node('section', undefined, 'agent-activity'); panel.id = 'agent-activity';
+    panel.setAttribute('aria-label', 'Observed role activity'); $('#agent-card-detail').after(panel);
+  }
+  const rows = [];
+  const append = (label, value) => { if (value !== undefined && value !== null && value !== '') rows.push(node('dt', label), node('dd', String(value))); };
+  append('Current operation', activity.operation);
+  if (agent.detail && agent.detail !== agent.responsibility) append('Contract / connection', agent.detail);
+  if (Number.isFinite(activity.as_of)) append('Observed at', new Date(activity.as_of * 1000).toLocaleString());
+  append('Run', activity.run_id); append('Task', activity.task_id); append('Receipt', activity.receipt_id);
+  if (activity.provider || activity.model) append('Executor', [activity.provider, activity.model].filter(Boolean).join(' · '));
+  const last = activity.last_result;
+  if (last) {
+    append('Last result', humanize(last.status));
+    append('Result evidence', ({inference: 'Provider generation observed; acceptance is separate', controller: 'Controller or human evidence recorded', unverified: 'Generation unverified'})[last.verification] || 'Recorded evidence');
+    append('Result receipt', last.receipt_id);
+  }
+  const counts = activity.counts || {};
+  if (['completed', 'failed', 'uncertain'].some(key => Number.isInteger(counts[key]) && counts[key] > 0)) {
+    append('Operation receipts', ['completed', 'failed', 'uncertain'].filter(key => Number.isInteger(counts[key])).map(key => `${counts[key]} ${key}`).join(' · '));
+  }
+  const knowledge = agent.knowledge;
+  if (knowledge && typeof knowledge === 'object') {
+    for (const [key, label] of [['experience_count', 'Retained experiences'], ['candidate_count', 'Candidate lessons'], ['evidence_verified_count', 'Evidence-backed lessons'], ['adopted_count', 'Adopted lessons'], ['invalidated_count', 'Invalidated lessons']]) {
+      if (Number.isInteger(knowledge[key]) && knowledge[key] >= 0) append(label, knowledge[key]);
+    }
+  }
+  const detail = node('dl'); detail.append(...rows);
+  const evidence = node('p', (activity.evidence || []).map(row => row.id).filter(Boolean).join(' · '), 'activity-evidence');
+  panel.replaceChildren(detail, ...(evidence.textContent ? [evidence] : []));
+}
 function fleetNumber(value) { return typeof value === 'number' && Number.isFinite(value) ? value.toLocaleString(undefined, {maximumFractionDigits: 4}) : typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value) ? value : null; }
 function showFleetName(tile) {
   const tip = $('#fleet-hover-name');
@@ -632,8 +693,11 @@ function renderAgentCard() {
   $('#agent-card-name').textContent = agent.name;
   $('#agent-card-role').textContent = [agent.team, agent.assignment, agent.role].filter(Boolean).join(' · ');
   $('#agent-card-tools').textContent = Array.isArray(agent.tools) && agent.tools.length ? 'Tools · ' + agent.tools.join(', ') : '';
-  $('#agent-card-detail').textContent = agent.detail || '';
-  $('#agent-card-state').textContent = agent.state === 'offline' ? 'Offline · valid contract' : agent.state;
+  $('#agent-card-detail').textContent = agent.responsibility || agent.detail || '';
+  const activity = observedActivity(agent);
+  $('#agent-card-state').textContent = activityLabel(activity);
+  $('#agent-card-state').dataset.activity = activity.state;
+  activityDetails(agent, activity);
   $('#agent-open').disabled = openingAgent || agent.folder_available === false;
   for (const tile of $('#teams').querySelectorAll('.agent-tile')) tile.setAttribute('aria-pressed', String(tile.dataset.agent === selectedAgent));
 }
@@ -646,6 +710,7 @@ function selectAgent(id, focus = false) {
   $('#agent-desktop-image').removeAttribute('src'); $('#agent-desktop-consent').checked = false;
   $('#agent-desktop-task').value = ''; viewDialog($('#agent-desktop')).close();
   renderAgentCard(); loadAgentProfile(id); $('#agent-card').scrollIntoView({block: 'nearest'});
+  window.dispatchEvent(new CustomEvent('oi:actor-selected', {detail: {id}}));
   if (focus) { $('#agent-card-close').focus({preventScroll: true}); }
 }
 async function loadAgentProfile(id) {
@@ -796,11 +861,14 @@ function renderFleetBoard(value) {
       const title = node('h3', team); title.append(node('small', String(agents.length)));
       const tiles = node('div', undefined, 'fleet-team-tiles');
       tiles.append(...agents.map(agent => {
+        const activity = observedActivity(agent);
         const tile = node('button', undefined, 'agent-tile');
         tile.type = 'button'; tile.dataset.agent = agent.id;
         tile.dataset.state = fleetStates.has(agent.state) ? agent.state : 'warning';
-        tile.title = agent.name;
-        tile.setAttribute('aria-label', `${agent.name} · ${agent.assignment || agent.role || agent.kind || 'role'} · ${agent.state}`);
+        tile.dataset.activity = activity.state;
+        tile.dataset.active = String(activity.active);
+        tile.title = `${agent.name} · ${activityLabel(activity)}${activity.operation ? ' · ' + activity.operation : ''}`;
+        tile.setAttribute('aria-label', `${agent.name} · ${agent.responsibility || agent.assignment || agent.role || agent.kind || 'role'} · ${activityLabel(activity)}${activity.operation ? ' · ' + activity.operation : ''}`);
         tile.setAttribute('aria-controls', 'agent-card');
         tile.setAttribute('aria-describedby', 'fleet-hover-name');
         tile.setAttribute('aria-pressed', String(agent.id === selectedAgent));
@@ -823,6 +891,13 @@ function renderFleetBoard(value) {
     if (focused) [...$('#teams').querySelectorAll('.agent-tile')].find(tile => tile.dataset.agent === focused)?.focus({preventScroll: true});
   }
   renderAgentCard();
+  const legend = $('.fleet-legend');
+  if (legend && !legend.dataset.activityLegend) {
+    legend.dataset.activityLegend = 'true'; legend.setAttribute('aria-label', 'Observed role activity colors');
+    legend.replaceChildren(...['configured', 'queued', 'working', 'checking', 'completed', 'blocked', 'uncertain'].map(state => {
+      const label = node('span', humanize(state)); label.dataset.activity = state; return label;
+    }));
+  }
   const usage = value.usage || {};
   const percent = fleetNumber(usage.remaining_percent), credits = fleetNumber(usage.credits_remaining);
   $('#fleet-remaining').textContent = percent === null ? 'Usage —' : `Usage · ${percent}% left`;

@@ -323,6 +323,17 @@ body[data-theme="Violet"] { --bg: #17151e; --panel: #211e2b; --raised: #2d2838; 
 .agent-tile[data-state="offline"] { --agent-color: #5e8ec7; }
 .agent-tile[data-state="warning"] { --agent-color: #d8b85c; }
 .agent-tile[data-state="failed"] { --agent-color: #cf746f; }
+.agent-tile[data-activity] { --agent-color: #5e8ec7; }
+.agent-tile[data-activity="idle"]::before { opacity: .78; }
+.agent-tile[data-activity="queued"]::before { border: 2px dashed #e5c899; }
+.agent-tile[data-activity="completed"]::before { border: 2px solid #83ba98; }
+.agent-tile[data-activity="blocked"] { --agent-color: #bb6968; }
+.agent-tile[data-activity="uncertain"] { --agent-color: #bb914f; }
+.agent-tile[data-active="true"][data-activity="working"] { --agent-color: #83cba1; }
+.agent-tile[data-active="true"][data-activity="checking"] { --agent-color: #b5a5e8; }
+.agent-tile[data-active="true"]::before { box-shadow: 0 0 0 1px #ffffff40, 0 0 9px var(--agent-color); animation: role-working 1.8s ease-in-out infinite; }
+@keyframes role-working { 50% { box-shadow: 0 0 0 1px #ffffff66, 0 0 15px var(--agent-color); } }
+@media (prefers-reduced-motion: reduce) { .agent-tile[data-active="true"]::before { animation: none; } }
 .agent-tile:hover { filter: brightness(1.16); }.agent-tile[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--bg), 0 0 0 1px var(--accent); }
 .agent-tile:focus-visible { outline-offset: 0; }
 .fleet-hover-name { position: absolute; z-index: 3; width: max-content; max-width: 220px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); box-shadow: 0 3px 10px #0005; font-size: .625rem; line-height: 1.35; color: var(--text); pointer-events: none; overflow-wrap: anywhere; }
@@ -330,11 +341,22 @@ body[data-theme="Violet"] { --bg: #17151e; --panel: #211e2b; --raised: #2d2838; 
 .fleet-legend { display: flex; flex-wrap: wrap; gap: .3rem .55rem; margin: .3rem 0 .65rem; font-size: .5625rem; color: var(--muted); }
 .fleet-legend span::before { content: ''; display: inline-block; width: 5px; height: 5px; margin-right: 4px; border-radius: 1px; background: #5e8ec7; }
 .fleet-legend [data-state="online"]::before { background: #72b98b; }.fleet-legend [data-state="warning"]::before { background: #d8b85c; }.fleet-legend [data-state="failed"]::before { background: #cf746f; }
+.fleet-legend [data-activity="working"]::before { background: #83cba1; }
+.fleet-legend [data-activity="checking"]::before { background: #b5a5e8; }
+.fleet-legend [data-activity="queued"]::before { background: #e5c899; }
+.fleet-legend [data-activity="completed"]::before { background: #83ba98; }
+.fleet-legend [data-activity="blocked"]::before { background: #bb6968; }
+.fleet-legend [data-activity="uncertain"]::before { background: #bb914f; }
 .fleet-progress { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; font-size: .6875rem; color: var(--muted); }
 .fleet-progress button { font-size: .6875rem; min-height: 32px; padding: .3rem .55rem; margin-left: auto; }.fleet-progress a { font-size: .75rem; }
 .agent-card { margin: .8rem 0; padding: .7rem; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; overflow-wrap: anywhere; }
 .agent-card .panel-heading { align-items: flex-start; }.agent-card strong { font-size: .8125rem; }.agent-card p { font-size: .6875rem; color: var(--muted); margin: .5rem 0; }
 .agent-card .panel-heading button { flex-shrink: 0; white-space: nowrap; }
+.agent-activity { margin-block: .65rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+.agent-activity dl { margin: 0; display: grid; gap: .25rem; font-size: .6875rem; }
+.agent-activity dt { color: var(--muted); margin-top: .25rem; }
+.agent-activity dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.agent-activity .activity-evidence { font-family: ui-monospace, monospace; font-size: .625rem; }
 .agent-card .quiet { font-size: .625rem; padding: .2rem .35rem; min-height: 30px; }.agent-card-action { display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .6875rem; }
 .agent-card-action button { font-size: .75rem; min-height: 34px; padding: .35rem .7rem; }
 .assembly-rights .choice:last-child { grid-column: 1 / -1; }

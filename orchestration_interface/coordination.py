@@ -604,7 +604,7 @@ class Coordination:
             else:
                 db.execute("UPDATE coord_steps SET status=? WHERE id=?", (status, job["step"]["id"]))
             self.ledger._event(db, "coordination.native.failed", job["packet"]["id"], {
-                "actor": "controller", "status": status, "reason": reason, "replayed": False})
+                "actor": "controller", "alias": job["alias"], "status": status, "reason": reason, "replayed": False})
             self._finish_ready(db)
 
     def _save_meeting(self, db: Any, meeting: dict) -> None:

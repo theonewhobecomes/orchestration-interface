@@ -46,6 +46,19 @@ class ServerTests(unittest.TestCase):
     def headers(self):
         return {"Content-Type": "application/json", "X-OI-Token": self.token}
 
+    def test_workshop_is_local_only_and_has_fixed_input(self):
+        code, body = self.request("GET", "/api/workshop")
+        self.assertEqual(code, 200)
+        self.assertEqual(json.loads(body)["incident"], "restore-001")
+        path = "/api/workshop/rehearse"
+        self.assertEqual(self.request("POST", path, {})[0], 403)
+        self.assertEqual(self.request("POST", path, {"path": "ignored"}, self.headers())[0], 400)
+        code, body = self.request("POST", path, {}, self.headers())
+        self.assertEqual(code, 200)
+        self.assertEqual(json.loads(body)["decision"], "hold")
+        self.assertFalse(self.ledger.run_snapshot()["active"])
+        self.assertFalse(list(self.ledger.directory.glob("**/memory-lab.sqlite3")))
+
     def test_environment_board_stays_idle_and_rejects_unapproved_start(self):
         status, body = self.request("GET", "/api/environments")
         self.assertEqual(status, 200)
@@ -79,9 +92,24 @@ class ServerTests(unittest.TestCase):
         data = json.loads(body)
         self.assertEqual(status, 200)
         self.assertEqual(data["director"]["status"], "disconnected")
-        self.assertEqual(data["capabilities"]["team_dispatch"], "artifact_workflows")
+        self.assertEqual(data["capabilities"]["team_dispatch"], "approved_provider_neutral_workflows")
+        self.assertIsNone(data["mission"])
         self.assertIsNone(data["workflow"]["active"])
         self.assertIsNone(self.director.rpc)
+
+    def test_guide_click_opens_only_the_home_document(self):
+        click = {"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate",
+                 "Sec-Fetch-Dest": "document", "Sec-Fetch-User": "?1"}
+        self.assertEqual(self.request("GET", "/", headers=click)[0], 200)
+        for path in ("/?open=1", "/api/state", "/api/workshop", "/app.js", "/p/other/"):
+            with self.subTest(path=path):
+                self.assertEqual(self.request("GET", path, headers=click)[0], 403)
+        for change in ({"Sec-Fetch-Mode": "cors"}, {"Sec-Fetch-Dest": "iframe"},
+                       {"Sec-Fetch-User": ""}, {"Origin": "null"}, {"Host": "example.invalid"}):
+            with self.subTest(change=change):
+                self.assertEqual(self.request("GET", "/", headers={**click, **change})[0], 403)
+        self.assertEqual(self.request("POST", "/api/workshop/rehearse", {},
+                                      {**click, **self.headers()})[0], 403)
 
     def test_csrf_and_origin_and_host_checks(self):
         for headers in ({"Content-Type": "application/json"},

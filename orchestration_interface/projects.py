@@ -3,7 +3,9 @@
 import json
 import os
 import platform
+import re
 import sqlite3
+import stat
 import threading
 import uuid
 from collections.abc import Callable, Iterator
@@ -13,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from .assembly import Assembly
+from .capacity import DEFAULT_CAPACITY, ModelSlots
 from .planning import Planning, ANALYSIS_SCOPE
 from . import readiness
 from .memory import recall
@@ -36,8 +39,18 @@ class Workspace:
     workflow: Workflow
     assembly: Assembly
     capacity: Callable = lambda: nullcontext(True)
+    shared_model_slots: Any = None
+    recovered_provider: Any = None
+    recovered_model_slots: Any = None
+    project_id: str = "home"
 
     def __post_init__(self) -> None:
+        from .live_frontend import LiveFrontend
+        self.origin = "http://127.0.0.1:0"
+        self.url = self.origin
+        self.live_frontend = LiveFrontend(self.ledger)
+        self.model_slots = self.recovered_model_slots or ModelSlots()
+        self.director.model_slots = self.model_slots
         self.roster = Roster(self.ledger, self.assembly.catalog["roles"], self.director.project)
         self.managers = Roster(self.ledger, manager_roles(), self.director.project, managers=True)
         self.assignments = {row["role_id"]: row["title"] for row in SPRINT_ROLES.values()}
@@ -59,9 +72,40 @@ class Workspace:
         self.environments = None
         self.environment_lock = threading.RLock()
         self.planning = Planning(self.ledger, self.director.project)
+        from .onboarding import Onboarding
+        self.onboarding = Onboarding(self)
+        from .missions import Missions
+        self.missions = Missions(self)
+        if self.recovered_provider is not None:
+            self.missions.providers = self.recovered_provider
+        self.missions.providers.project_id = self.project_id
+        from .knowledge import initialize as initialize_knowledge
+        initialize_knowledge(self.ledger)
+        self.missions.providers.capacity = self.model_slots.admit
+        self.missions.providers.capacity_pools = lambda: [self.model_slots] + (
+            [self.shared_model_slots] if self.shared_model_slots is not None else [])
+        self.missions.providers.recover_capacity()
+        self.director.turn_capacity = lambda deadline, cancel: self.missions.providers.admit_chat(
+            self.director.provider, self.director.snapshot()["model"],
+            "" if self.director.provider == "codex" else self.director.chat_adapter().endpoint(), deadline, cancel,
+            priority=(self.director.admission_request or {}).get("priority", "normal"),
+            request=self.director.admission_request)
+        self.director.capacity_terminal = self.missions.providers.record_terminal
+        self.director.workflow_context = self.missions.context
+        self.director.action_handler = self.missions.from_chat
         approved_root = self.ledger.get("fleet_role_root")
         if approved_root:
             self.roster.root = Path(approved_root)
+
+    def pipeline_projection(self, board: dict) -> dict:
+        """Project the latest change's gates alongside currently observed runtimes."""
+        from .pipeline import project_pipeline
+
+        with self.ledger.connect() as db:
+            row = db.execute("SELECT data FROM missions WHERE json_array_length(json_extract(data,'$.writes'))>0 "
+                             "AND status!='superseded' ORDER BY rowid DESC LIMIT 1").fetchone()
+        mission = json.loads(row[0]) if row else None
+        return project_pipeline(board, mission, self.live_frontend.snapshot())
 
     def role(self, key: str, profiles: dict | None = None) -> dict:
         roster = self.managers if isinstance(key, str) and key in self.managers.roles else self.roster
@@ -73,7 +117,7 @@ class Workspace:
                 "instructions": saved.get("instructions", ""), "desktop": saved.get("desktop", "off"),
                 "team_id": record["team_id"], "team": roster.teams.get(record["team_id"], "Shared"),
                 "folder_available": True, "assignment": self.assignments.get(key, ""),
-                "responsibility": record["purpose"]}
+                "responsibility": saved.get("responsibility", record["purpose"])}
 
     def configure_role(self, id: str, name: str, instructions: str, desktop: str) -> dict:
         current = self.role(id)
@@ -165,7 +209,37 @@ class Workspace:
                     self.ledger.record("environment.feature.staged", run["id"], feature)
                 else:
                     raise ValueError("Unexpected environment operation or fields")
-            return self.environment_board(origin)
+            board = self.environment_board(origin)
+            if payload.get("lane") == "live" and action in {"promote", "restore", "start"}:
+                live = next(row for row in board["lanes"] if row["name"] == "live")
+                if live.get("healthy") and live.get("sha"):
+                    if action == "restore" or (action == "start" and self.live_frontend.snapshot()["sha"] == live["sha"]):
+                        self.live_frontend.restore(live["sha"], board)
+                    else:
+                        self.live_frontend.publish(self.environments.authority, live["sha"], board)
+                    self.accept_team_plan()
+            return board
+
+    def accept_team_plan(self) -> None:
+        """Activate only the operating contracts in the accepted live application."""
+        from .organization import actors, materialize, validate_contract
+        plan = self.live_frontend.read_json("team_plan.json")
+        if plan is None:
+            return
+        if (plan.get("schema_version") != 1 or not isinstance(plan.get("contracts"), dict)
+                or set(plan["contracts"]) != {r["id"] for r in actors()}
+                or not re.fullmatch(r"[a-f0-9-]{36}", str(plan.get("mission_id", "")))):
+            raise ValueError("The accepted team plan does not match the role catalog")
+        evidence_ids = {entry for contract in plan["contracts"].values()
+                        for entry in contract.get("evidence", [])}
+        for role in actors():
+            validate_contract(plan["contracts"][role["id"]], role, evidence_ids)
+        rendered = materialize(self.ledger.directory / "teams", plan)
+        self.ledger.set("accepted_team_plan", json.dumps(plan))
+        self.ledger.set("effective_agent_contracts", json.dumps(plan["contracts"]))
+        self.ledger.set("effective_team_files", json.dumps(rendered["files"]))
+        self.ledger.record("organization.activated", plan["mission_id"],
+                           {"sha": self.live_frontend.snapshot()["sha"], "contracts": len(plan["contracts"])})
 
     def build(self, plan_id: str) -> dict:
         """Run the exact approved setup, preserving separate build and fleet outcomes."""
@@ -274,6 +348,24 @@ class Workspace:
                       if s["status"] == "registered" and s["alias"] is None}
         with self.ledger.connect() as db:
             in_flight = db.execute("SELECT data FROM intake_runs WHERE status='running'").fetchone()
+            mission_rows = db.execute("SELECT role_id,mission_id,data FROM mission_records WHERE id IN (SELECT max(id) FROM mission_records GROUP BY role_id)").fetchall()
+            active_missions = {r[0] for r in db.execute("SELECT id FROM missions WHERE status='running'")}
+        mission_roles = {r["role_id"]: {**json.loads(r["data"]), "mission_id": r["mission_id"]} for r in mission_rows}
+
+        def mission_presence(key: str, state: str, detail: str) -> tuple[str, str, dict | None]:
+            record = mission_roles.get(key)
+            if not record:
+                return state, detail, None
+            receipt = record.get("receipt") or {}
+            if record.get("status") == "assigned" and record["mission_id"] in active_missions:
+                state, detail = "online", "Assigned a bounded workflow turn; its provider result is pending"
+            elif record.get("status") in {"failed", "uncertain"}:
+                state, detail = "failed", "The last scoped assignment failed or remains uncertain; inspect its provider receipt"
+            elif record.get("status") == "completed":
+                detail = "Scoped workflow analysis returned" if receipt.get("model_turn") else "Recorded human/controller workflow decision"
+            return state, detail, {"mission_id": record["mission_id"], "status": record.get("status"),
+                                   "provider": receipt.get("provider"), "model": receipt.get("model"),
+                                   "inference_verified": receipt.get("inference_verified", False)}
         sprint_role = None
         if in_flight:
             phase = json.loads(in_flight[0])["phase"]
@@ -311,8 +403,9 @@ class Workspace:
             if valid and key == sprint_role:
                 state, detail = "online", "Taking part in the active sprint review"
             profile = self.role(key, profiles)
+            state, detail, mission_evidence = mission_presence(key, state, detail)
             agents.append({**profile, "profile": profile, "kind": "worker",
-                           "state": state, "detail": detail})
+                           "state": state, "detail": detail, "mission_evidence": mission_evidence})
         for key in self.managers.roles:
             profile = self.role(key, profiles)
             valid, detail = self.managers.validate(key)
@@ -320,7 +413,9 @@ class Workspace:
             state = ("online" if registered else "offline") if valid else "warning"
             if valid:
                 detail = "Registered manager inbox" if registered else "Configured manager inbox"
-            agents.append({**profile, "profile": profile, "kind": "manager", "state": state, "detail": detail})
+            state, detail, mission_evidence = mission_presence(key, state, detail)
+            agents.append({**profile, "profile": profile, "kind": "manager", "state": state, "detail": detail,
+                           "mission_evidence": mission_evidence})
         status = run.get("status", "idle")
         failure = ""
         with self.ledger.connect() as db:
@@ -330,11 +425,21 @@ class Workspace:
                 status = "failed" if error else "uncertain"
                 failure = json.loads(error[0])["reason"] if error else "Dispatch awaiting a durable acknowledgement"
         checked = sum(r.get("check") in {"local_check", "rpc_health", "native_reply"} for r in checks.values())
+        from .activity import project_activity
+        activity = project_activity(self)
+        from .knowledge import actor_summary
+        knowledge = actor_summary(self.ledger)
+        for agent in agents:
+            agent["activity"] = activity.get(agent["id"])
+            if agent["id"] in knowledge:
+                agent["knowledge"] = knowledge[agent["id"]]
         return {"agents": agents, "usage": self.usage.snapshot(), "replica": self.replica.snapshot(),
                 "rollcall": {"status": status, "verified": checked, "total": len(self.roster.roles),
                              "error": failure or run.get("error") or "", "id": run.get("id")}}
 
     def close(self) -> None:
+        self.missions.close()
+        self.onboarding.close()
         self.desktop.close()
         self.native_managers.close()
         self.coordination.close()
@@ -352,8 +457,9 @@ class Projects:
         self.control_lock = threading.RLock()
         self.native_busy = False
         self.opened = {}
-        self.home = Workspace(ledger, director, workflow, Assembly(ledger, director.project), self.native_capacity)
-        self.opened = {"home": self.home}
+        self.recovery_owners = {}
+        saved = ledger.get("controller.max_concurrency")
+        self.shared_model_slots = ModelSlots(int(saved) if saved is not None else DEFAULT_CAPACITY)
         with ledger.connect() as db:
             db.execute("""CREATE TABLE IF NOT EXISTS projects
                           (id TEXT PRIMARY KEY, path TEXT UNIQUE NOT NULL, device INTEGER, inode INTEGER)""")
@@ -361,17 +467,59 @@ class Projects:
             db.execute("INSERT OR IGNORE INTO projects VALUES ('home',?,?,?)",
                        (str(director.project), st.st_dev, st.st_ino))
             registered = [row[0] for row in db.execute("SELECT id FROM projects WHERE id != 'home'")]
+        watched = []
         for project_id in registered:
             if len(project_id) != 32 or any(c not in "0123456789abcdef" for c in project_id):
-                continue
-            state = ledger.directory / "projects" / project_id / "ledger.sqlite3"
-            if not state.is_file() or state.is_symlink():
-                continue
+                raise ValueError("Registered project identity cannot be verified; admission remains blocked")
+            state_root = ledger.directory / "projects" / project_id
+            state = state_root / "ledger.sqlite3"
+            if not state_root.exists() and not state_root.is_symlink():
+                continue  # Registered but never opened: no controller state exists.
             try:
+                parent, directory, info = state_root.parent.lstat(), state_root.lstat(), state.lstat()
+                if (not stat.S_ISDIR(parent.st_mode) or not stat.S_ISDIR(directory.st_mode)
+                        or not stat.S_ISREG(info.st_mode) or directory.st_uid != os.getuid()
+                        or info.st_uid != os.getuid() or directory.st_mode & 0o077 or info.st_mode & 0o077):
+                    raise ValueError("Registered private project state is not verified")
                 with closing(sqlite3.connect(state.as_uri() + "?mode=ro", uri=True)) as db:
                     watch = db.execute("SELECT value FROM metadata WHERE key='coordination.watch'").fetchone()
+                    capacity = db.execute("SELECT value FROM metadata WHERE key LIKE 'provider.capacity.hold.%'").fetchall()
+                unresolved = False
+                for row in capacity:
+                    value = json.loads(row[0])
+                    if not isinstance(value, dict) or value.get("state") not in {
+                            "inflight", "quarantined", "terminal", "owner_reconciled"}:
+                        raise ValueError("Registered provider capacity is not readable")
+                    unresolved = unresolved or value["state"] in {"inflight", "quarantined"}
+                if unresolved:
+                    from .provider_workers import ProviderWorkers
+                    recovered_ledger = Ledger(state_root)
+                    provider = ProviderWorkers(recovered_ledger, director.executable)
+                    provider.project_id = project_id
+                    pool = ModelSlots()
+                    provider.capacity_pools = lambda pool=pool: [pool, self.shared_model_slots]
+                    provider.recover_capacity()
+                    self.recovery_owners[project_id] = {"provider": provider, "pool": pool}
                 if watch and watch[0] == "1":
-                    self.workspace(project_id)
+                    watched.append(project_id)
+            except (ValueError, OSError, sqlite3.Error, TypeError, KeyError):
+                ledger.record("capacity.recovery.unavailable", project_id,
+                              {"action": "verify_registered_private_state", "admission_blocked": True})
+                raise ValueError("Registered private capacity state is unreadable; admission remains blocked") from None
+        # Recover home as well before Workspace can resume its legacy watcher.
+        from .provider_workers import ProviderWorkers
+        home_provider = ProviderWorkers(ledger, director.executable)
+        home_provider.project_id = "home"
+        home_pool = ModelSlots()
+        home_provider.capacity_pools = lambda: [home_pool, self.shared_model_slots]
+        home_provider.recover_capacity()
+        self.home = Workspace(ledger, director, workflow, Assembly(ledger, director.project),
+                              self.native_capacity, self.shared_model_slots,
+                              recovered_provider=home_provider, recovered_model_slots=home_pool)
+        self.opened = {"home": self.home}
+        for project_id in watched:
+            try:
+                self.workspace(project_id)
             except (ValueError, OSError, sqlite3.Error):
                 ledger.record("coordination.resume.unavailable", project_id, {"action": "check_registered_project"})
 
@@ -411,11 +559,50 @@ class Projects:
             st = project.stat()
             if (st.st_dev, st.st_ino) != (row["device"], row["inode"]):
                 raise ValueError("The registered project directory has changed")
-            ledger = Ledger(self.ledger.directory / "projects" / project_id)
+            recovery = self.recovery_owners.get(project_id)
+            ledger = recovery["provider"].ledger if recovery else Ledger(self.ledger.directory / "projects" / project_id)
             director = Director(ledger, project, self.home.director.executable)
-            ctx = Workspace(ledger, director, Workflow(ledger, project, director.executable), Assembly(ledger, project), self.native_capacity)
+            ctx = Workspace(ledger, director, Workflow(ledger, project, director.executable), Assembly(ledger, project),
+                            self.native_capacity, self.shared_model_slots,
+                            recovered_provider=recovery["provider"] if recovery else None,
+                            recovered_model_slots=recovery["pool"] if recovery else None, project_id=project_id)
             self.opened[project_id] = ctx
+            self.recovery_owners.pop(project_id, None)
             return ctx
+
+    def set_capacity(self, max_concurrency: int, previous: int) -> dict:
+        """Change the shared cap only while the controller is idle and the review is current."""
+        ModelSlots._validate_limit(max_concurrency)
+        ModelSlots._validate_limit(previous)
+        with self.control_lock:
+            pool = self.shared_model_slots
+            if self.running():
+                raise ValueError("Wait for all running work before changing controller capacity")
+            with pool.condition:
+                if previous != pool.limit:
+                    raise ValueError("Controller capacity changed. Review the current ceiling first")
+                if pool.active or pool.snapshot()["queued"]:
+                    raise ValueError("Wait for active, held and queued requests before changing capacity")
+                result = {"previous": previous, "max_concurrency": max_concurrency}
+                if previous == max_concurrency:
+                    return result
+                with self.ledger.connect() as db:
+                    db.execute("INSERT INTO metadata VALUES ('controller.max_concurrency',?) "
+                               "ON CONFLICT(key) DO UPDATE SET value=excluded.value", (str(max_concurrency),))
+                    self.ledger._event(db, "controller.capacity.changed", "controller", result)
+                pool.configure(max_concurrency)
+                return result
+
+    def capacity_owner(self, receipt_id: str) -> Any:
+        """Find an unopened project's held execution without requiring its source path."""
+        with self.lock:
+            providers = [ws.missions.providers for ws in self.opened.values()]
+            providers += [row["provider"] for row in self.recovery_owners.values()]
+            matched = [provider for provider in providers
+                       if any(row["receipt_id"] == receipt_id for row in provider._unresolved())]
+            if len(matched) != 1:
+                raise ValueError("Choose one uniquely owned unresolved provider receipt")
+            return matched[0]
 
     def listing(self, current: str, ledger: Ledger) -> dict[str, Any]:
         with self.ledger.connect() as db:
@@ -431,7 +618,8 @@ class Projects:
         available = False
         if self.control_lock.acquire(blocking=False):
             try:
-                if not self.running():
+                occupied = self.shared_model_slots.snapshot()
+                if not self.running() and not occupied["active"] and not occupied["queued"]:
                     self.native_busy = available = True
             finally:
                 self.control_lock.release()
@@ -444,9 +632,21 @@ class Projects:
 
     def running(self, except_director: Director | None = None) -> bool:
         with self.lock:
-            return self.native_busy or any(ws.rollcall.snapshot()["active"] or ws.workflow.snapshot()["active"] or
+            return self.native_busy or any(ws.missions.busy() or ws.rollcall.snapshot()["active"] or ws.workflow.snapshot()["active"] or
                        (ws.director is not except_director and ws.director.snapshot()["status"] in {"connecting", "busy"})
                        for ws in self.opened.values())
+
+    def chat_available(self, selected: Workspace) -> bool:
+        """Allow conversation beside its own workflow, sharing the approved model cap."""
+        with self.lock:
+            return not self.native_busy and not any(
+                ws.rollcall.snapshot()["active"] or ws.workflow.snapshot()["active"]
+                for ws in self.opened.values())
+
+    def mission_available(self, selected: Workspace) -> bool:
+        """Share bounded provider capacity across projects; retain legacy exclusive gates."""
+        with self.lock:
+            return not selected.missions.busy() and self.chat_available(selected)
 
     def close(self) -> None:
         with self.lock:

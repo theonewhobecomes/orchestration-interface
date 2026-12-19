@@ -1,9 +1,34 @@
 # Release gates
 
-The current version is 0.2.0.dev0. MIT is the initial local licensing choice.
-No remote publication, package upload, public deployment or 1.0 tag has occurred.
+## Workshop 0.5.0.dev3
 
-## 0.2 local qualification
+This MIT-licensed development release provides a local interface for one operator. [Download the workshop ZIP](https://github.com/theonewhobecomes/orchestration-interface/releases/download/v0.5.0.dev3/orchestration-interface.zip) or inspect the [tagged source](https://github.com/theonewhobecomes/orchestration-interface/tree/v0.5.0.dev3). The [release page](https://github.com/theonewhobecomes/orchestration-interface/releases/tag/v0.5.0.dev3) identifies the version and archive digest.
+
+1. Download `orchestration-interface.zip`. On Linux run `sha256sum orchestration-interface.zip`. On macOS run `shasum -a 256 orchestration-interface.zip`. Compare the result with the published SHA-256 before extracting.
+2. Extract into an empty directory. In the extracted `orchestration-interface` folder run `python3 -m orchestration_interface --version`. Expect `0.5.0.dev3`.
+3. Run `python3 -m orchestration_interface`, open the printed local address and choose **Try a mission → Run rehearsal**. The synthetic restore should stay on hold because two records are missing.
+
+The rehearsal uses Python 3.11 or later with SQLite and Git. The [installation guide](../INSTALL.md) explains the additional Linux isolation, provider and approval requirements for the full delivery workflow. The ZIP contains no provider accounts or live infrastructure. Keep the listener on loopback and keep credentials outside the checkout.
+
+For a previous version, use its own [release](https://github.com/theonewhobecomes/orchestration-interface/releases) and separate state. Keep the original checkout and state until you have verified any migration.
+
+## Workshop preflight
+
+Build from the approved source list only. Compare the version, file manifest, extracted modules, static assets and role instructions. Test the actual archive with fresh state. Keep provider credentials, imported profiles, chat histories, databases, model weights and development receipts outside the archive. Review the [example](workshop.md) on both phone and desktop. Keep the public release, provider activation and remote access as distinct decisions.
+
+For the team workflow, use a fresh disposable local project for each browser check. Set `OI_TEST_URL` to that controller's loopback address, `OI_PLAYWRIGHT_PATH` to a local Playwright module, and `OI_CHROMIUM` to the Chromium executable. Run `node tests/manifest_browser_check.cjs` and `node tests/routine_review_browser_check.cjs` separately. The first posts synthetic notes, exercises an assisted watch, and grants and revokes real project tools. The second reviews two proposals and explicitly starts a local operational check. Both use disposable state and require no inference.
+
+### Reproduce the workshop ZIP
+
+Choose an unused output directory outside the checkout. Run the following from the source root.
+
+```sh
+python3 tools/qualify_installation.py --package-only --artifact-dir ../workshop-build
+```
+
+Distribute only `orchestration-interface.zip`. The command verifies its contents in a fresh extraction. The surrounding qualification record contains local paths and stays private. A matching manifest checks consistency. Obtain the archive digest separately from a trusted source before installation.
+
+## Historical 0.2 local qualification
 
 - 40 Python tests cover persistence, approval races, immutable criteria, bounded
   repair, cancellation, elapsed deadlines, concurrency and artifact path guards.

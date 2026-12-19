@@ -34,7 +34,7 @@ MAX_REQUEST = 65536
 MAX_CHECKPOINT_BYTES = 128 * 1024 * 1024
 MAX_CHECKPOINT_ENTRIES = 4096
 _PUBLIC_SUFFIXES = {".py", ".json", ".js", ".css", ".html"}
-_GET = {"/", "/api/state", "/api/assembly", "/api/projects", "/api/fleet-board", "/api/coordination",
+_GET = {"/", "/api/state", "/api/release", "/api/onboarding", "/api/assembly", "/api/projects", "/api/fleet-board", "/api/coordination",
         "/api/workspace/calendar", "/api/workspace/findings", "/api/workspace/report",
         "/workspace/report", "/api/artifacts", "/api/assembly/receipts"}
 _POST = {"/api/chat", "/api/stop", "/api/project/brief", "/api/projects", "/api/orders",
@@ -703,7 +703,7 @@ class EnvironmentHost:
                     return
                 local = re.sub(r"^/p/[a-f0-9]{32}(?=/)", "", plain)
                 allowed = local in (_GET if self.command == "GET" else _POST)
-                if self.command == "GET" and re.fullmatch(r"/[A-Za-z0-9_.-]+\.(?:js|css|png|webp|svg|ico)", local):
+                if self.command == "GET" and re.fullmatch(r"/[A-Za-z0-9_.-]+\.(?:js|css|json|png|webp|svg|ico)", local):
                     allowed = True
                 if not allowed:
                     self.reply(403, b'{"error":"Provider and environment management actions are disabled in this preview"}', "application/json")

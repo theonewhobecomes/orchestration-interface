@@ -179,28 +179,43 @@ class RollCallTests(unittest.TestCase):
         self.rollcall = RollCall(self.ledger, "test-only-codex")
         self.addCleanup(self.rollcall.close)
 
-    def join(self):
-        self.rollcall.worker.join(timeout=8)
+    def join(self, timeout: float = 8) -> dict:
+        self.rollcall.worker.join(timeout=timeout)
         self.assertFalse(self.rollcall.worker.is_alive())
         return self.rollcall.snapshot()["latest"]
+
+    def test_receipt_rolls_back_if_its_snapshot_fails_before_dispatch(self):
+        with self.ledger.connect() as db:
+            db.executescript("""
+                CREATE TRIGGER block_request BEFORE UPDATE ON roll_call_runs
+                WHEN EXISTS(SELECT 1 FROM events WHERE kind='roll_call.role.requested')
+                BEGIN SELECT RAISE(ABORT, 'controlled snapshot failure'); END;
+            """)
+        self.rollcall.start("atomic-receipt", roles(1), FACTS)
+        result = self.join()
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("controlled snapshot failure", result["error"])
+        self.assertEqual(RollCallProtocol.turns, [])
+        for rows in (self.ledger.receipts(), result["events"]):
+            self.assertNotIn("roll_call.role.requested", [row["kind"] for row in rows])
 
     def test_full_catalog_produces_native_specialist_replies_and_local_owner_checks(self):
         roster = [{**role, "instructions": "Team: " + str(role["team_id"]) + "; role: " + role["id"]}
                   for role in catalog()["roles"]]
-        self.assertEqual(len(roster), 37)
+        self.assertEqual({r['id'] for r in roster}, {r['id'] for r in catalog()['roles']})
         self.rollcall.start("approved-full-roster", roster, FACTS)
-        result = self.join()
+        result = self.join(timeout=60)
         self.assertEqual(result["status"], "completed", result["error"])
         self.assertTrue(all(role["status"] == "verified" and role["presence"] == "offline"
                             for role in result["roles"]))
         actual = [role for role in result["roles"] if role["kind"] == "model"]
-        self.assertEqual(len(actual), 34)
-        self.assertEqual(len(RollCallProtocol.turns), 34)
-        self.assertEqual(len({turn["nonce"] for turn in RollCallProtocol.turns}), 34)
-        self.assertEqual(len({role["attempts"][0]["thread_id"] for role in actual}), 34)
+        self.assertEqual(len(actual), len(catalog()["roles"]) - 3)
+        self.assertEqual(len(RollCallProtocol.turns), len(catalog()["roles"]) - 3)
+        self.assertEqual(len({turn["nonce"] for turn in RollCallProtocol.turns}), len(catalog()["roles"]) - 3)
+        self.assertEqual(len({role["attempts"][0]["thread_id"] for role in actual}), len(catalog()["roles"]) - 3)
         self.assertEqual(RollCallProtocol.turns[-1]["role"], CALENDAR_ROLE)
         self.assertEqual(result["facts"], FACTS)
-        self.assertEqual(result["usage"]["total_tokens"], 340)
+        self.assertEqual(result["usage"]["total_tokens"], (len(catalog()["roles"]) - 3) * 10)
         self.assertTrue(result["usage"]["complete"])
         by_id = {role["id"]: role for role in result["roles"]}
         self.assertEqual(by_id["owner"]["check"], "local_check")
@@ -210,7 +225,7 @@ class RollCallTests(unittest.TestCase):
         self.assertLessEqual(RollCallProtocol.peak, MAX_AGENTS)
         with self.ledger.connect() as db:
             events = db.execute("SELECT payload FROM events WHERE kind='roll_call.role.finished'").fetchall()
-        self.assertEqual(len(events), 34)
+        self.assertEqual(len(events), len(catalog()["roles"]) - 3)
         self.assertTrue(all(json.loads(event["payload"])["token_usage"]["total"]["totalTokens"] == 10
                             for event in events))
 
@@ -489,17 +504,17 @@ class RollCallTests(unittest.TestCase):
     def test_all_catalog_specialists_deliver_findings_before_final_calendar(self):
         roster = [{**role, "instructions": role["purpose"]} for role in catalog()["roles"]]
         self.rollcall.start("full-operational-analysis", roster, FACTS, CONTEXT)
-        result = self.join()
+        result = self.join(timeout=60)
         self.assertEqual(result["status"], "completed", result["error"])
-        self.assertEqual(len(RollCallProtocol.turns), 34)
+        self.assertEqual(len(RollCallProtocol.turns), len(catalog()["roles"]) - 3)
         final = RollCallProtocol.turns[-1]
         self.assertEqual(final["role"], CALENDAR_ROLE)
-        self.assertEqual(len(final["findings"]), 33)
+        self.assertEqual(len(final["findings"]), len(catalog()["roles"]) - 4)
         self.assertEqual({finding["role_id"] for finding in final["findings"]},
                          {role["id"] for role in result["roles"] if role["kind"] == "model" and role["id"] != CALENDAR_ROLE})
         self.assertTrue(all(role.get("finding") for role in result["roles"] if role["kind"] == "model"))
         calendar = next(role for role in result["roles"] if role["id"] == CALENDAR_ROLE)
-        self.assertEqual(len(calendar["calendar"]["groups"][0]["milestone_refs"]), 33)
+        self.assertEqual(len(calendar["calendar"]["groups"][0]["milestone_refs"]), len(catalog()["roles"]) - 4)
         self.assertTrue(all(turn["duty"] for turn in RollCallProtocol.turns))
         self.assertLessEqual(calendar["attempts"][0]["input_bytes"], 256 * 1024)
         self.assertTrue(calendar["attempts"][0]["input_sha256"])

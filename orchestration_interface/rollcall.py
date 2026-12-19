@@ -27,7 +27,7 @@ MAX_ESCALATIONS = 1
 MAX_TOTAL_TOKENS = 600000
 MAX_REPLY_BYTES = 16384
 MAX_ANALYSIS_INPUT_BYTES = 256 * 1024
-MAX_ROLES = 37
+MAX_ROLES = 128
 CALENDAR_ROLE = "decomposition.calendar_specialist"
 EVIDENCE_KEYS = {
     "host": {"os_family", "kernel_release", "cpu_architecture", "logical_cpus",
@@ -50,6 +50,9 @@ ANALYSIS_DUTIES = {
     "documentation": "Identify missing explanatory or operating guidance supported by the supplied evidence.",
     "incidents": "Assess the supplied service-state evidence; propose a check without inventing an incident.",
 }
+from .contracts import fleet_manifest
+for _team in fleet_manifest()["teams"]:
+    ANALYSIS_DUTIES.setdefault(_team["id"], _team["domain"] + ". Use only supplied evidence; propose a bounded next action.")
 TOOL_CONFIG = {"agents.enabled": False, "features.shell_tool": False,
                "features.apps": False, "features.plugins": False,
                "web_search": "disabled", "mcp_servers": {}}
@@ -117,7 +120,7 @@ def _metadata(value: Any, depth: int = 0) -> None:
         return
     if isinstance(value, str) and len(value) <= 512:
         return
-    if isinstance(value, list) and len(value) <= 64:
+    if isinstance(value, list) and len(value) <= MAX_ROLES:
         for item in value:
             _metadata(item, depth + 1)
         return
@@ -164,8 +167,8 @@ def _planning_context(value: Any) -> dict | None:
             raise ValueError("Unknown evidence kind")
         _keys(facts, EVIDENCE_KEYS[kind])
         _metadata(facts)
-        if len(json.dumps(facts, ensure_ascii=False).encode()) > 8000:
-            raise ValueError("Evidence facts exceed 8000 bytes")
+        if len(json.dumps(facts, ensure_ascii=False).encode()) > (32768 if kind == "role_catalog" else 8000):
+            raise ValueError("Evidence facts exceed their bounded category size")
         if kind == "toolchain":
             for tool in facts.values():
                 _keys(tool, {"present", "version", "implementation"})
@@ -279,7 +282,7 @@ def _calendar_schema(findings: list[dict]) -> dict:
             "required": ["title", "priority", "milestone_refs"], "properties": {
                 "title": {"type": "string", "minLength": 1, "maxLength": 100},
                 "priority": {"type": "integer", "minimum": 1, "maximum": 3},
-                "milestone_refs": {"type": "array", "minItems": 1, "maxItems": 72, "items": reference}}}}}}
+                "milestone_refs": {"type": "array", "minItems": 1, "maxItems": MAX_ROLES * 2, "items": reference}}}}}}
 
 
 def _validate_calendar(value: Any, findings: list[dict]) -> dict:
@@ -305,7 +308,7 @@ def _validate_calendar(value: Any, findings: list[dict]) -> dict:
         if type(group["priority"]) is not int or not 1 <= group["priority"] <= 3:
             raise _Generation("Calendar priority must be 1, 2 or 3")
         refs = group["milestone_refs"]
-        if not isinstance(refs, list) or not 1 <= len(refs) <= 72:
+        if not isinstance(refs, list) or not 1 <= len(refs) <= MAX_ROLES * 2:
             raise _Generation("Calendar group requires bounded milestone references")
         normalized_refs = []
         group_seen = set()
@@ -471,7 +474,8 @@ class RollCall:
         return {"runs": runs, "latest": runs[0] if runs else None,
                 "active": next((run for run in runs if run["status"] == "running"), None)}
 
-    def _save(self) -> None:
+    def _save(self, event: dict | None = None) -> None:
+        """Commit a receipt and its visible snapshot together."""
         with self.lock:
             run = self._run_data
             totals = {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0,
@@ -490,18 +494,18 @@ class RollCall:
             run["usage"] = totals
             run["active_count"] = len(self._owned)
             run["peak_active"] = max(run["peak_active"], run["active_count"])
+            events = run["events"] if event is None else (run["events"] + [event])[-100:]
+            data = json.dumps({**run, "events": events}, separators=(",", ":"))
             with self.ledger.connect() as db:
+                if event is not None:
+                    self.ledger._event(db, event["kind"], run["id"], event["payload"])
                 db.execute("UPDATE roll_call_runs SET status=?,data=? WHERE id=?",
-                           (run["status"], json.dumps(run), run["id"]))
+                           (run["status"], data, run["id"]))
+            run["events"] = events
 
     def _event(self, kind: str, payload: dict) -> None:
-        with self.lock:
-            run = self._run_data
-            value = {"actor": "controller", **payload}
-            self.ledger.record("roll_call." + kind, run["id"], value)
-            run["events"] = (run["events"] + [{"kind": "roll_call." + kind,
-                                              "created": time.time(), "payload": value}])[-100:]
-            self._save()
+        self._save({"kind": "roll_call." + kind, "created": time.time(),
+                    "payload": {"actor": "controller", **payload}})
 
     def _check(self) -> None:
         if self._stop.is_set():
@@ -782,6 +786,14 @@ class RollCall:
             raise
 
     def _run(self) -> None:
+        # A final SQLite handle closing after each receipt forces a WAL
+        # checkpoint. Keep the WAL open without holding a read or write
+        # transaction. Each worker still uses its own durable transactions.
+        with self.ledger.connect() as anchor:
+            anchor.execute("SELECT COUNT(*) FROM roll_call_runs").fetchone()
+            self._run_catalog()
+
+    def _run_catalog(self) -> None:
         outcome, error = "completed", ""
         watchdog = threading.Thread(target=self._watch, daemon=True)
         watchdog.start()

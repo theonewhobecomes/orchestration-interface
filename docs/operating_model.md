@@ -1,8 +1,10 @@
 # One conversation, bounded execution
 
-Design contract for the broader operating environment. The current preview ships
-two bounded artifact workflows; other capabilities here remain proposed. See
-README.md for the implemented boundary.
+Operating contract for the broader environment. The shipped mission recipes
+exercise bounded environment assessment, full-catalog operating-contract assembly,
+independent checking and local deployment. The artifact workflows remain available
+for narrower work. The [first mission](first_mission.md) states the required proof;
+other domain capabilities require their own actual tools and qualification.
 
 ## Keep the product small
 
@@ -31,14 +33,14 @@ interpreting intent requires judgment. Select stronger executors or reviewers wh
 complexity, uncertainty or consequences justify them. Reasoning effort is not a
 guaranteed price or quality tier. Never silently substitute unavailable models.
 
-Example mixed team, subject to provider availability:
-
-| Assignment | Model | Effort |
-| --- | --- | --- |
-| Lead | GPT-6.1 Sol | medium |
-| Architecture/escalation | GPT-6 Astra | high |
-| Implementation | GPT-6.1 Sol | xhigh |
-| Independent checking | GPT-6.1 Sol | high |
+Choose and qualify exact provider/model routes for the installation before
+approval. Main chat has its own provider selection; worker routes can select
+specific roles or teams, with one default route for the remaining assignments.
+For example, a qualified local route can serve a selected domain while a separate
+qualified route serves independent review. This describes supported routing, not
+a model recommendation or proof that either route can complete the whole mission.
+Compare routes on the same bounded task and freeze the selected configuration,
+including any supported reasoning effort, in the proposal.
 
 The local director has no subagents. An explicit team job selects its needed roles within an approved maximum;
 repeated messages and retries cannot expand that maximum. A bounded solo action is a
@@ -47,28 +49,47 @@ and evidence rules, not merely choosing a different model.
 
 ## Role and tool indexes
 
-Proposed source layout:
+The generated public package exposes these catalog and workflow sources:
 
 ```text
 AGENTS.md
+orchestration_interface/assembly.json
+orchestration_interface/fleet.json
+orchestration_interface/workflows.json
+agents/frontend.implementer/AGENTS.md
+agents/frontend.verifier/AGENTS.md
+managers/manager.frontend/AGENTS.md
+teams/README.md
 teams/index.json
+teams/SHARED_POLICY.md
 teams/frontend/AGENTS.md
-teams/frontend/implementer/AGENTS.md
-teams/frontend/reviewer/AGENTS.md
-teams/frontend/investigator/AGENTS.md
-teams/backend/...
-teams/devops/...
-tools/index.json
-workflows/onboarding.json
-workflows/environment_assessment.json
-workflows/scoped_change.json
-workflows/incident_response.json
-workflows/self_improvement.json
+teams/shared/AGENTS.md
 ```
 
-Each role defines purpose, responsibilities, required capabilities, allowed tools,
-environment, inputs/outputs, procedures, budgets, escalation and cleanup. Keep
-shared policy in one source. Private installation overlays stay outside Git.
+Public domain pages link to the corresponding `agents/` and `managers/` contracts.
+After a team plan is accepted, `organization.materialize` writes effective
+installation contracts under the private state directory:
+
+```text
+teams/README.md
+teams/index.json
+teams/SHARED_POLICY.md
+teams/frontend/AGENTS.md
+teams/frontend/manager.frontend/AGENTS.md
+teams/frontend/frontend.investigator/AGENTS.md
+teams/frontend/frontend.implementer/AGENTS.md
+teams/frontend/frontend.verifier/AGENTS.md
+teams/shared/owner/AGENTS.md
+teams/shared/assessor/AGENTS.md
+```
+
+Each accepted contract records responsibility, inputs, outputs, procedure, bounds,
+independent checker, escalation and evidence. Its file identifies the source
+mission. The shared policy and the current controller grant still govern its use.
+Private observations and accepted contracts stay outside the public template and
+Git. Stable catalog IDs appear in both the private `teams/index.json` and the Team
+drawer. Build, Check and Release are visible by default; Full catalog exposes the
+remaining domains. A bounded workflow selects the actual assignments.
 
 Folders do not automatically register native Codex agents or enforce access. A role
 loader must resolve and validate the hierarchy, then explicitly inject the selected
@@ -76,11 +97,14 @@ instructions for the target session. Generate native `.codex/agents/*.toml` file
 when needed, with name, description, developer_instructions, model and effort.
 Target-repository guidance and higher-priority policies still apply.
 
-The tool index defines typed controller operations with schemas, actor authority,
-idempotency, state preconditions and evidence requirements. Proposed chat aliases
-include /goal, /plan, /assign, /checkpoint, /review, /replan, /escalate and /stop.
-They are product commands, not a claim that sending these strings through App
-Server invokes native Codex methods. Agents call the underlying structured tools.
+`orchestration_interface/workflows.json` declares the three shipped recipes:
+`assemble_environment`, `interface_change` and `environment_check`. `missions.py`
+admits their supported handlers, ordered operations and write scopes. Its review,
+refine, start and stop APIs enforce the proposal lifecycle. Assessment uses
+`assessment.py`; contract review uses `contract_review.py`; local lane operations
+use `Projects.environment_action`. These controller operations require their
+recorded authority, state preconditions and evidence. Adding a recipe name or
+chat alias does not implement another tool or authorize a native agent action.
 
 ## Bounded progression
 
@@ -161,12 +185,14 @@ Use provider window labels and reset times. Credits and percentage quota are dis
 do not invent units or combine ChatGPT and Codex balances. Missing telemetry is
 unknown, not zero. Detailed tokens, latency, retries and evaluations stay in Details.
 
-## Next deliverable
+## Qualification boundary
 
-Implement the role loader, typed tool catalog and workflow engine without adding
-dashboard panels. Prove one domain team end to end, including variable team size,
-independent acceptance evidence and cleanup. Expand coverage and concurrency
-from that evidence. The public interface remains one simple chat.
+Every shipped workflow must identify which observations were supplied, which
+roles actually ran, which operations the controller performed and which acceptance
+checks have independent evidence. The all-role assembly mission is a reusable
+complex example, not a substitute for tool qualification in every domain. Expand
+coverage and concurrency from recorded evidence. The public interface remains one
+conversation with a scoped proposal and compact progress.
 
 References:
 - [Custom agents and concurrency](https://learn.chatgpt.com/docs/agent-configuration/subagents)

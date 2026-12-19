@@ -12,13 +12,16 @@ from pathlib import Path
 from . import __version__
 from .contracts import fleet_manifest
 from .ledger import Ledger
-from .runtime import Director
+from .runtime import Director, selected_provider
 from .server import make_server
 
 
 def main() -> int:
     """Run the interface or inspect its durable local state."""
-    parser = argparse.ArgumentParser(description="A local Codex conversation and work-order ledger")
+    if len(sys.argv) > 1 and sys.argv[1] in {"bootstrap", "setup", "watch"}:
+        from .installer import main as installer_main
+        return installer_main(sys.argv[1:])
+    parser = argparse.ArgumentParser(description="A local conversation and work-order ledger")
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument("--state-dir", type=Path, default=os.environ.get("OI_STATE_DIR"),
                         help="Private runtime directory, outside the source checkout")
@@ -27,22 +30,25 @@ def main() -> int:
     serve = sub.add_parser("serve", help="Open the local chat and bounded workflow interface")
     serve.add_argument("--project", type=Path)
     serve.add_argument("--port", type=int, default=8765)
-    serve.add_argument("--host", choices=["127.0.0.1", "0.0.0.0"], default="127.0.0.1")
+    serve.add_argument("--host", choices=["127.0.0.1"], default="127.0.0.1")
     serve.add_argument("--codex", default="codex")
     sub.add_parser("status", help="Inspect durable state without starting Codex")
-    sub.add_parser("fleet", help="Show the ten configured teams without starting them")
+    sub.add_parser("fleet", help="Show the configured teams without starting them")
     receipts = sub.add_parser("receipts", help="Read a page of chronological, source-linked events")
     receipts.add_argument("--subject", help="Filter by build, request, run or setup")
     receipts.add_argument("--after", type=int, default=0, help="Last sequence already read")
     submit = sub.add_parser("submit", help="Queue a JSON contract without executing it")
     submit.add_argument("contract", type=Path)
     submit.add_argument("--request-key", required=True)
-    mcp = sub.add_parser("mcp", help="Expose read-only workspace tools to an MCP client over stdio")
+    mcp = sub.add_parser("mcp", help="Expose local MCP tools over stdio (read-only by default)")
     mcp.add_argument("--url", required=True, help="Loopback controller URL including the selected project prefix")
+    mode = mcp.add_mutually_exclusive_group()
+    mode.add_argument("--grant", type=Path, help="Use a private role share for selected reads or Manifest handoffs")
+    mode.add_argument("--summaries", action="store_true", help="Also expose Manifest and workflow summaries")
     args = parser.parse_args(["serve", "--port", os.environ.get("OI_PORT", "0")] if quick else None)
     if args.command == "mcp":
         from .workspace_mcp import serve_stdio
-        return serve_stdio(args.url)
+        return serve_stdio(args.url, grant=args.grant, summaries=args.summaries)
     if args.command == "fleet":
         print(json.dumps(fleet_manifest(), indent=2))
         return 0
@@ -55,7 +61,8 @@ def main() -> int:
     try:
         ledger = Ledger(Path(args.state_dir))
         if args.command == "status":
-            print(json.dumps({**ledger.snapshot(), "workflow": ledger.run_snapshot()}, indent=2))
+            print(json.dumps({**ledger.snapshot(), "chat_provider": selected_provider(ledger),
+                              "workflow": ledger.run_snapshot()}, indent=2))
         elif args.command == "receipts":
             print(json.dumps(ledger.receipts(args.after, args.subject), indent=2))
         elif args.command == "submit":

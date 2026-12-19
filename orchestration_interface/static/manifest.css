@@ -1,0 +1,91 @@
+#thread-nav, #manifest .mf-tabs { display:flex; align-items:center; justify-content:center; gap:.25rem }
+#thread-nav { margin:.2rem auto; flex-shrink:0 }
+#thread-nav button, #manifest .mf-tabs button { color:var(--muted); background:transparent; font-weight:500; font-size:.82rem; padding:.44rem .9rem; min-height:37px; border-radius:10px }
+#thread-nav button[aria-pressed=true], #manifest .mf-tabs button[aria-pressed=true] { background:var(--raised); color:var(--accent) }
+#thread-nav button:hover, #manifest button.text-button:hover { color:var(--text) }
+#manifest { width:100%; max-width:850px; margin:0 auto; display:flex; flex:1; min-width:0; flex-direction:column; min-height:0; padding:0 .8rem .9rem; overflow-wrap:anywhere }
+#manifest .mf-head, #manifest .mf-row, #manifest .mf-actions, #manifest .mf-filter { display:flex; justify-content:space-between; align-items:center; gap:.65rem; flex-wrap:wrap }
+#manifest .mf-head { margin:1rem 0; flex-shrink:0 }
+#manifest h1 { font:normal 2.2rem/1.05 Georgia,serif; letter-spacing:-.045em; margin:0 }
+#manifest h2 { font-size:1.1rem; line-height:1.35; margin:.3rem 0 }
+#manifest h3 { font-size:.98rem; margin:.35rem 0 }
+#manifest p, #manifest li, #manifest pre { font-size:.88rem; line-height:1.52; margin:.42rem 0; white-space:pre-wrap; overflow-wrap:anywhere }
+#manifest p:first-child { margin-top:0 }
+#manifest small, #mf-state, #manifest label, #manifest time, #manifest legend { color:var(--muted); font-size:.78rem; font-weight:400; line-height:1.5; margin:0 }
+#manifest #mf-state { font-size:.78rem; margin:.25rem 0 0 }
+#manifest button { min-height:38px; font-size:.82rem }
+#manifest button.text-button { color:var(--accent); min-height:32px; padding:.38rem 0 }
+#manifest .mf-tabs { border:1px solid var(--line); border-radius:13px; padding:.18rem }
+#mf-thread { display:flex; flex-direction:column; flex:1; min-height:0 }
+#manifest .mf-filter { border-block:1px solid var(--line); padding:.36rem 0; flex-wrap:nowrap }
+#manifest .mf-filter label { white-space:nowrap; display:flex; align-items:center; gap:.75rem; min-width:0; flex:1 }
+#manifest #mf-filter { min-width:0; flex:1; max-width:22rem; padding:.4rem; border:none; margin:0; background:var(--bg); color:var(--accent); font-weight:550 }
+#manifest .mf-scroll, #manifest .mf-stream { overflow:auto; flex:1; overscroll-behavior:contain; scrollbar-color:var(--line) transparent; padding:.3rem .35rem .7rem 0; scrollbar-gutter:stable }
+#manifest .mf-entry { border-bottom:1px solid var(--line); padding:.9rem 0; display:grid; grid-template-columns:minmax(9rem,1fr) 3fr; align-items:baseline; column-gap:1rem }
+#manifest .mf-entry strong { font-size:.85rem; font-weight:600; color:var(--accent) }
+#manifest .mf-entry time { display:block; font-variant-numeric:tabular-nums; font-size:.73rem }
+#manifest .mf-entry p { margin:.28rem 0 0 }
+#manifest .mf-entry .mf-kind { color:var(--amber); text-transform:uppercase; font:600 .67rem/1.45 monospace; letter-spacing:.085em }
+#manifest .mf-actions { margin:.72rem 0 }
+#manifest .mf-actions small { flex:1; min-width:10rem }
+#manifest .mf-empty { text-align:center; max-width:27rem; margin:clamp(1rem,8vh,6rem) auto; padding:.5rem }
+#manifest .mf-empty h2 { font:normal 1.86rem/1.1 Georgia,serif; letter-spacing:-.03em }
+#manifest .mf-empty p { color:var(--muted); margin:.8rem 0 1.25rem }
+#manifest form, #manifest details, #manifest .mf-card { display:grid; min-width:0; gap:.8rem; padding:1rem; border-radius:14px; border:1px solid var(--line); background:var(--panel); margin:.8rem 0 0 }
+#manifest details:not([open]) { display:block }
+#manifest details form { border:0; padding:.25rem 0; margin:.55rem 0 0 }
+#manifest summary { cursor:pointer; color:var(--accent); font-size:.94rem }
+#manifest form label { display:grid; gap:.3rem; min-width:0; flex:1 }
+#manifest .mf-summary > button { display:grid; grid-template-columns:minmax(8rem,1fr) 2fr auto; gap:.6rem; align-items:baseline; text-align:left; width:100%; padding:.85rem .5rem; margin-top:.45rem; line-height:1.45; font-weight:400; overflow-wrap:anywhere }
+#manifest .mf-summary strong { color:var(--accent) }
+#manifest .mf-summary .mf-actions { margin:.5rem 0 }
+@media(max-width:600px){
+  #manifest .mf-summary > button { grid-template-columns:1fr auto; gap:.18rem }
+  #manifest .mf-summary > button span { grid-column:1 / -1; grid-row:2 }
+}
+#manifest .mf-entry small { margin-right:.9rem }
+#manifest .mf-entry button { padding:0; min-height:26px; margin-right:.9rem }
+#manifest select, #manifest textarea, #manifest input:not([type=checkbox]), #manifest pre { width:100%; min-width:0; max-width:100%; border:1px solid var(--line); padding:.65rem; border-radius:9px; color:var(--text); background:var(--bg); margin:0; font-size:.88rem; line-height:1.43 }
+#manifest pre { font-size:.8rem; overflow:auto; margin:.68rem 0 }
+#manifest #mf-form { padding:.75rem 1rem; gap:.48rem }
+#manifest #mf-form label { display:flex; flex-direction:row; align-items:center; gap:.45rem; white-space:nowrap }
+#manifest #mf-form textarea { border:none; background:none; padding:.16rem .1rem; max-height:22dvh; min-height:2.4rem }
+#manifest #mf-form select { flex:1; padding:.4rem; font-size:.81rem }
+#manifest #mf-form .mf-actions { margin:0 }
+#manifest ol { padding-left:1.45rem; margin:.25rem 0 }
+#manifest .mf-card { gap:.25rem }
+#manifest .mf-card pre { white-space:pre-wrap }
+#manifest .mf-card strong { font-size:.84rem; color:var(--accent) }
+#manifest .mf-danger, #mf-feedback[data-error=true] { color:var(--error) }
+#manifest #mf-feedback { background:var(--panel); color:var(--accent); padding:.65rem; font-size:.81rem; border-radius:9px; margin:0 0 .6rem }
+#manifest fieldset { margin:0; min-width:0; border:1px solid var(--line); border-radius:.65rem }
+#manifest #mf-tools label { display:flex; align-items:flex-start; padding:.4rem 0; gap:.55rem; cursor:pointer }
+#manifest #mf-tools input { margin:.22rem 0; width:1rem; height:1rem; flex-shrink:0; accent-color:var(--accent) }
+#manifest #mf-tools strong { color:var(--text); font-size:.86rem; display:block }
+#manifest #mf-new[open] summary { margin-bottom:.8rem }
+@media(max-width:640px), (max-height:645px){
+  #manifest { padding:0 0 .45rem }
+  #manifest .mf-head { margin:.35rem 0; gap:.5rem }
+  #manifest .mf-head>div:first-child { width:100%; display:flex; align-items:baseline; justify-content:space-between; gap:.6rem }
+  #manifest h1 { font-size:1.58rem }
+  #manifest .mf-tabs { width:100%; justify-content:space-between; gap:0 }
+  #manifest .mf-tabs button, #thread-nav button { font-size:.78rem; padding:.33rem .5rem; min-height:36px }
+  #manifest .mf-tabs button { flex:1 }
+  #manifest .mf-entry { grid-template-columns:1fr; gap:.28rem }
+  #manifest .mf-entry time { display:inline; margin-left:.7rem }
+  #manifest #mf-form { padding:.52rem; margin-top:.3rem; gap:.25rem }
+  #manifest #mf-form label { flex-direction:column; align-items:stretch; gap:0 }
+  #manifest #mf-form select { width:100%; flex:auto }
+  #manifest form, #manifest .mf-card, #manifest details { padding:.78rem }
+  #manifest .mf-empty { margin:.45rem auto }
+  #manifest .mf-empty h2 { font-size:1.37rem }
+  #manifest .mf-empty p { font-size:.8rem; margin:.5rem auto }
+  #manifest .mf-scroll { padding-right:0; scrollbar-gutter:auto }
+  #manifest .mf-row { gap:.4rem }
+  #manifest #mf-state { text-align:right; font-size:.72rem }
+}
+@media(max-height:540px){
+  #manifest { overflow:auto }
+  #manifest .mf-stream { min-height:160px }
+  #mf-thread, #manifest .mf-scroll { flex:none }
+}
