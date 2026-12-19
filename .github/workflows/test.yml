@@ -2,17 +2,66 @@ name: checks
 on: [push, pull_request]
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    env:
+      OI_BROWSER_TESTS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
     strategy:
+      fail-fast: false
       matrix:
         python: ["3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m unittest discover -s tests -v
-      - uses: actions/setup-node@v4
+      - name: Prepare isolated previews and desktop checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get install -y --no-install-recommends bubblewrap python3 xvfb xauth x11-xserver-utils ffmpeg
+
+          # The preview maps /lib64 to /usr/lib. Ubuntu stores the loader in its multiarch directory.
+          loader=ld-linux-x86-64.so.2
+          test -x "/usr/lib/x86_64-linux-gnu/$loader"
+          if [[ ! -e "/usr/lib/$loader" ]]; then
+            sudo ln -s "x86_64-linux-gnu/$loader" "/usr/lib/$loader"
+          fi
+          # Use the packaged Chrome build with Ubuntu's sandbox profile under the browser name the suite discovers.
+          test -x /usr/bin/google-chrome-stable
+          test ! -e /usr/bin/chromium || test -L /usr/bin/chromium
+          sudo ln -sfn /usr/bin/google-chrome-stable /usr/bin/chromium
+          /usr/bin/chromium --version
+          /usr/bin/bwrap --version
+      - name: Check the actual browser and isolated interpreter
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 30s /usr/bin/chromium --headless=new --no-first-run --disable-background-networking \
+            --user-data-dir="$(mktemp -d)" --dump-dom about:blank | grep -i '<html'
+          python - <<'PY'
+          import os
+          import subprocess
+          import tempfile
+          from pathlib import Path
+          from orchestration_interface.environment_host import EnvironmentHost, _CONFINEMENT
+
+          with tempfile.TemporaryDirectory() as tmp:
+              src, state = Path(tmp) / "source", Path(tmp) / "state"
+              src.mkdir()
+              state.mkdir()
+              probe = _CONFINEMENT + "\nimport sqlite3\nprint(sys.version, sqlite3.sqlite_version)"
+              subprocess.run(EnvironmentHost._sandbox(src, state, probe), env={"PATH": os.defpath},
+                             timeout=20, check=True)
+          PY
+      - name: Run the complete test suite and reject skipped checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/unittest.log"
+          tail -n 1 "$RUNNER_TEMP/unittest.log" | grep -Fx 'OK'
+      - uses: actions/setup-node@v6
         with:
           node-version: "22"
       - run: node --check orchestration_interface/static/app.js
