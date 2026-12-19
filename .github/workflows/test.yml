@@ -2,7 +2,7 @@ name: checks
 on: [push, pull_request]
 jobs:
   test:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     env:
       OI_BROWSER_TESTS: "1"
       PYTHONDONTWRITEBYTECODE: "1"
@@ -28,7 +28,7 @@ jobs:
           if [[ ! -e "/usr/lib/$loader" ]]; then
             sudo ln -s "x86_64-linux-gnu/$loader" "/usr/lib/$loader"
           fi
-          # Use the packaged Chrome build with Ubuntu's sandbox profile under the browser name the suite discovers.
+          # Use the packaged Chrome build with its packaged sandbox under the browser name the suite discovers.
           test -x /usr/bin/google-chrome-stable
           test ! -e /usr/bin/chromium || test -L /usr/bin/chromium
           sudo ln -sfn /usr/bin/google-chrome-stable /usr/bin/chromium
